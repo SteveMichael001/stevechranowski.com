@@ -17,7 +17,7 @@ const ProjectCard = ({ project }: { project: Project }) => (
       <img
         src={project.images[0]}
         alt=""
-        className="aspect-[4/3] w-full rounded-xl object-cover object-top md:aspect-auto md:h-96"
+        className="aspect-[9/5] w-full rounded-xl bg-black object-contain"
       />
     ) : (
       <div className="posters">
@@ -37,11 +37,11 @@ export const Projects = () => (
   <section id="projects" className="section">
     <h2 className="section-title">Projects</h2>
     <p className="mb-10 mt-3 text-muted-foreground">Things I'm building. Experiments worth sharing.</p>
-    <div className="grid gap-x-10 gap-y-12 md:grid-cols-12 md:gap-y-16">
-      {projects.map((project, index) => (
+    <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 md:gap-y-16">
+      {projects.map((project) => (
         <article
           key={project.id}
-          className={project.images.length > 1 ? "md:col-span-12" : index % 2 ? "md:col-span-5" : "md:col-span-7"}
+          className={project.images.length > 1 ? "md:col-span-2" : undefined}
         >
           <ProjectCard project={project} />
         </article>
