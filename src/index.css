@@ -94,7 +94,7 @@
     min-height: 640px;
   }
 
-  /* Phones and tablets: centered above the text, fading out behind it. */
+  /* Tall screens: centered above the text. Every edge fades into the background, at every size. */
   .portrait {
     position: absolute;
     top: 40px;
@@ -102,21 +102,22 @@
     width: min(116%, 62svh);
     aspect-ratio: 1114 / 1270;
     transform: translateX(-50%);
-    mask-image: linear-gradient(transparent 2%, #000 14%, #000 60%, transparent 96%);
+    mask-image: linear-gradient(to right, transparent, #000 24%, #000 80%, transparent),
+      linear-gradient(transparent 2%, #000 14%, #000 60%, transparent 96%);
+    mask-composite: intersect;
   }
 
-  /* Computers: on the right, as tall as the screen allows, fading out on both sides. */
-  @media (min-width: 1024px) {
+  /* Wide screens: on the right of the headline, as tall as the screen allows. */
+  @media screen(beside) {
     .portrait {
       top: auto;
       bottom: 0;
       left: auto;
       right: max(0px, calc((100% - 1200px) / 2 - 24px));
-      width: min(87.7svh, 56vw, 790px);
+      width: min(max(87.7svh, 561px), 56vw, 790px);
       transform: none;
       mask-image: linear-gradient(to right, transparent, #000 24%, #000 86%, transparent),
         linear-gradient(transparent 4%, #000 18%);
-      mask-composite: intersect;
     }
   }
 
