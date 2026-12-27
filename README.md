@@ -116,8 +116,6 @@ Defined in `src/index.css` and `tailwind.config.ts`:
 
 **Typography:** Geist, medium weight for headings. No italics, all caps labels or heavy weights.
 
-**Homepage picture:** `src/components/HeroCollage.tsx` puts a sticker of Steve (`src/assets/pictures/steve-sticker.webp`, made from `src/assets/portrait.png`) on top of stickers for what the page is about. The drawn ones are in `src/assets/stickers/`.
-
 **Layout:**
 - Mobile-first breakpoints: 420, 768, 1024, 1440px
 
