@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/geist";
+import "@fontsource-variable/atkinson-hyperlegible-next";
 import App from "./App.tsx";
 import "./index.css";
 

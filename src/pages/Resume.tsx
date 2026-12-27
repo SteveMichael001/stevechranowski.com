@@ -1,6 +1,5 @@
 import { Download, ExternalLink } from "lucide-react";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { Page } from "@/components/Page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -118,10 +117,9 @@ const sectionLabelClassName =
 
 const Resume = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header />
+    <Page>
 
-      <main className="px-4 pb-20 pt-28 sm:px-6">
+      <div className="mb-14">
         <div className="mx-auto w-full max-w-[780px] space-y-8">
           <Card className="border-border shadow-sm">
             <CardContent className="space-y-8 p-6 sm:p-8">
@@ -295,10 +293,9 @@ const Resume = () => {
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
 
-      <Footer />
-    </div>
+    </Page>
   );
 };
 

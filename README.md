@@ -50,7 +50,7 @@ export const siteConfig = {
 Each post is one Markdown file in **`src/content/posts/`**. Copy `_template.md`, name it `YYYY-MM-DD-some-title.md`, and fill it in. The file name sets the date and the link, so `2027-01-05-tiny-timer.md` becomes `/blog/tiny-timer`.
 
 - `title`, `category` and `excerpt` are required. Keep the quotes around the title and excerpt.
-- `category: Daily Deposits` lists the post on `/daily-deposits` instead of in the main Writing grid.
+- `category: Daily Deposits` lists the post on `/daily-deposits` instead of in the main Writing list.
 - `tags` become links to `/blog/tag/<tag>`.
 - Optional: `featured_image` (a file in `public/images/`, written as `/images/name.png`), `featured: true`, `reading_time` (worked out for you if left out), `draft: true` (keeps the post off the site).
 
@@ -79,6 +79,7 @@ export const projects: Project[] = [
     id: "proj-4",
     title: "New Project",
     slug: "new-project",
+    label: "In progress",
     excerpt: "Short description...",
     link: "https://project-url.com",
     featured: true,
@@ -110,18 +111,12 @@ export const events: Event[] = [
 
 Defined in `src/index.css` and `tailwind.config.ts`:
 
-**Colors:**
-- Background: `#FBFBFB` (off-white)
-- Foreground: `#0F1720` (charcoal)
-- Accent: `#0EA5A4` (teal)
+**Colors:** pale blue gray background, near-black text, gray for dates and notes. No accent color.
 
-**Typography:**
-- UI: Inter Variable
-- Longform reading: Georgia serif
+**Typography:** Atkinson Hyperlegible Next everywhere, two sizes.
 
 **Layout:**
-- Max content width: 1100px
-- Reading width: 780px
+- Every page is a label on the left and content on the right (`Section` and `Entry` in `src/components/Section.tsx`), stacked on phones
 - Mobile-first breakpoints: 420, 768, 1024, 1440px
 
 ---
@@ -131,7 +126,7 @@ Defined in `src/index.css` and `tailwind.config.ts`:
 Edit meta tags in `index.html`:
 
 ```html
-<title>Steve Chranowski — Doing things. Shamelessly sharing them.</title>
+<title>Steve Chranowski: Doing things. Shamelessly sharing them.</title>
 <meta name="description" content="..." />
 <meta property="og:image" content="YOUR_IMAGE_URL" />
 ```

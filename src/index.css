@@ -2,117 +2,109 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
-All colors MUST be HSL.
-*/
-
+/* All colors are HSL. */
 @layer base {
   :root {
-    /* Warm "baseball leather" white base + warm monochrome accent */
-    --background: 38 30% 94%; /* warm leather white */
-    --foreground: 30 13% 14%; /* warm espresso near-black */
+    --background: 200 14% 91%;
+    --foreground: 200 16% 7%;
 
-    --card: 40 33% 97%;
-    --card-foreground: 30 13% 14%;
+    --card: 200 14% 91%;
+    --card-foreground: 200 16% 7%;
 
-    --popover: 40 33% 97%;
-    --popover-foreground: 30 13% 14%;
+    --popover: 200 14% 91%;
+    --popover-foreground: 200 16% 7%;
 
-    --primary: 30 13% 14%; /* warm espresso */
-    --primary-foreground: 40 33% 97%;
+    --primary: 200 16% 7%;
+    --primary-foreground: 200 14% 91%;
 
-    --secondary: 38 22% 89%;
-    --secondary-foreground: 30 13% 14%;
+    --secondary: 200 12% 85%;
+    --secondary-foreground: 200 16% 7%;
 
-    --muted: 38 22% 90%;
-    --muted-foreground: 32 9% 40%;
+    --muted: 200 12% 85%;
+    --muted-foreground: 201 8% 33%;
 
-    /* Warm monochrome accent (no color) */
-    --accent: 30 13% 14%;
-    --accent-foreground: 40 33% 97%;
+    --accent: 200 16% 7%;
+    --accent-foreground: 200 14% 91%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 36 18% 84%;
-    --input: 36 18% 84%;
-    --ring: 30 13% 14%;
+    --border: 200 10% 76%;
+    --input: 200 10% 76%;
+    --ring: 200 16% 7%;
 
-    --radius: 0.25rem;
-
-    /* Custom tokens for notebook feel */
-    --content-width: 1100px;
-    --reading-width: 780px;
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --shadow-subtle: 0 1px 3px 0 hsl(210 15% 46% / 0.08);
-    --shadow-card: 0 2px 8px 0 hsl(210 15% 46% / 0.1);
+    --radius: 0;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    /* Geist as the brand/display + UI sans; replaces the generic Inter default */
-    font-family: 'Geist Variable', 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    @apply bg-background text-foreground antialiased text-lg md:text-xl;
+    font-family: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
+    line-height: 1.5;
   }
 
-  /* Reading typography — serif is intentional here (long-form editorial reading), not a brand default */
-  .prose-reading {
-    font-family: Georgia, 'Times New Roman', serif;
-    @apply text-foreground leading-relaxed;
+  :focus-visible {
+    outline: 2px solid hsl(var(--foreground));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .log-page {
+    @apply min-h-screen pt-8 pb-10 md:pt-[72px];
+    padding-inline: clamp(20px, 6vw, 96px);
   }
 
-  .prose-reading h1,
-  .prose-reading h2,
-  .prose-reading h3 {
-    @apply font-normal tracking-tight;
-    font-family: Georgia, 'Times New Roman', serif;
+  /* Label on the left, content on the right. Stacked on phones. */
+  .log-row {
+    @apply grid gap-y-4 md:grid-cols-[220px_minmax(0,760px)] md:gap-x-10;
   }
 
-  .prose-reading h1 {
-    @apply text-4xl md:text-5xl mb-6;
+  .page-title {
+    @apply font-semibold text-[25px] md:text-[28px];
+    line-height: 1.3;
+    text-wrap: balance;
   }
 
-  .prose-reading h2 {
-    @apply text-3xl md:text-4xl mt-12 mb-4;
+  .link {
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
   }
 
-  .prose-reading h3 {
-    @apply text-2xl md:text-3xl mt-8 mb-3;
+  /* The body of a post, written in Markdown or HTML. */
+  .prose-reading > * + * {
+    margin-top: 1em;
   }
 
-  .prose-reading p {
-    @apply mb-6 text-base md:text-lg;
-    line-height: 1.75;
+  .prose-reading :is(h1, h2, h3) {
+    @apply font-semibold;
+    margin-top: 2em;
   }
 
-  .prose-reading blockquote {
-    @apply border-l-4 border-accent pl-6 italic my-8 text-muted-foreground;
-  }
-
-  .prose-reading code {
-    @apply bg-muted px-1.5 py-0.5 rounded text-sm font-mono;
-  }
-
-  .prose-reading pre {
-    @apply bg-muted p-4 rounded-lg overflow-x-auto my-6;
+  .prose-reading > :first-child {
+    margin-top: 0;
   }
 
   .prose-reading a {
-    @apply text-foreground underline decoration-1 underline-offset-2 hover:text-muted-foreground hover:decoration-2 transition-all;
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
   }
 
-  .prose-reading img {
-    @apply rounded-lg my-8 w-full;
+  .prose-reading blockquote {
+    @apply pl-6 text-muted-foreground;
   }
 
-  .prose-reading ul,
-  .prose-reading ol {
-    @apply my-6 pl-6 space-y-3;
+  .prose-reading code {
+    @apply bg-muted px-1 text-[0.9em];
+  }
+
+  .prose-reading pre {
+    @apply bg-muted p-4 overflow-x-auto;
+  }
+
+  .prose-reading :is(ul, ol) {
+    @apply pl-6 space-y-2;
   }
 
   .prose-reading ul {
@@ -122,37 +114,4 @@ All colors MUST be HSL.
   .prose-reading ol {
     @apply list-decimal;
   }
-
-  .prose-reading li {
-    @apply text-base md:text-lg leading-relaxed pl-2;
-  }
-
-  /* Drop cap for featured posts */
-  .drop-cap::first-letter {
-    @apply float-left text-6xl md:text-7xl leading-none mr-2 mt-1;
-    font-family: Georgia, 'Times New Roman', serif;
-  }
-}
-
-/* Hero entrance + scroll reveals are handled by the Motion library (spring
-   physics) in the components. Only the continuous marquee lives in CSS — a
-   GPU-composited linear loop is the smoothest way to run an infinite band. */
-
-/* Kinetic marquee band (single, deliberate). Slower + composited so it glides;
-   pauses when the user hovers it. */
-@keyframes marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
-}
-.marquee-track {
-  animation: marquee 38s linear infinite;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-@media (hover: hover) {
-  .marquee-band:hover .marquee-track { animation-play-state: paused; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
 }
