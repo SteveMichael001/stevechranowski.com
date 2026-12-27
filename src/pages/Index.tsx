@@ -3,6 +3,7 @@ import portrait from "@/assets/portrait.png";
 import { Footer } from "@/components/Footer";
 import { PostList } from "@/components/PostList";
 import { Entry, Section } from "@/components/Section";
+import { Wall } from "@/components/Wall";
 import { Watching } from "@/components/Watching";
 import { blogPosts, dailyPosts, DAILY_CATEGORY, DAILY_PATH } from "@/data/posts";
 import { projects, siteConfig } from "@/data/siteData";
@@ -36,6 +37,8 @@ const Index = () => (
       <Section id="writing" label="Writing">
         <PostList posts={writing} />
       </Section>
+
+      <Wall />
 
       <Section id="projects" label="Projects">
         <ul>

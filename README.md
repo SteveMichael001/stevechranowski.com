@@ -71,6 +71,10 @@ export const microUpdates: MicroUpdate[] = [
 ];
 ```
 
+### Homepage Pictures
+
+The picture wall is listed in **`src/data/wall.ts`**, and its image files are in `src/assets/wall/`.
+
 ### Adding Projects
 
 ```typescript
