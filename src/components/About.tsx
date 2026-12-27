@@ -38,10 +38,10 @@ export const About = () => {
           </div>
         </div>
 
-        {/* Right: portrait with a solid highlight offset block */}
+        {/* Right: portrait with a solid near-black offset block */}
         <div className="relative mx-auto lg:mx-0 w-full max-w-[340px]">
           <div
-            className="absolute inset-0 translate-x-4 translate-y-4 -z-10 rounded-lg bg-highlight"
+            className="absolute inset-0 translate-x-4 translate-y-4 -z-10 rounded-lg bg-foreground"
             aria-hidden
           />
           <img

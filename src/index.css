@@ -31,9 +31,6 @@ All colors MUST be HSL.
     --accent: 30 13% 14%;
     --accent-foreground: 40 33% 97%;
 
-    /* The one pop of color: marquee slashes and the block behind the portrait */
-    --highlight: 6 64% 47%; /* baseball-stitch red */
-
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 

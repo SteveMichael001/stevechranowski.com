@@ -25,7 +25,7 @@ export const Marquee = () => {
             className="mx-6 md:mx-10 inline-flex items-center gap-6 md:gap-10 text-2xl md:text-4xl font-semibold tracking-tight text-background"
           >
             {word}
-            <span className="text-highlight">/</span>
+            <span className="text-background/40">/</span>
           </span>
         ))}
       </div>
