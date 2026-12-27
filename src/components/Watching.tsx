@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import { format } from "date-fns";
-import { Entry, Section } from "@/components/Section";
 
 const PLAYLIST_ID = "PLFRRQCWz9XkBc-oeOwBak5NulA0wpXt1y";
 const PLAYLIST_URL = `https://www.youtube.com/playlist?list=${PLAYLIST_ID}`;
-const SHOWN = 5;
+const SHOWN = 3;
 
 interface PlaylistItem {
   id: string;
@@ -13,6 +11,7 @@ interface PlaylistItem {
     /** When the video was added to the playlist. */
     publishedAt: string;
     resourceId?: { videoId?: string };
+    thumbnails?: Partial<Record<"medium" | "high", { url: string }>>;
   };
 }
 
@@ -52,26 +51,39 @@ export const Watching = () => {
   }, []);
 
   return (
-    <Section id="watching" label="Watching">
+    <section id="watching" className="section">
+      <h2 className="section-title">Now watching</h2>
+      <p className="mt-3 text-muted-foreground">Cool content I've been watching on YouTube.</p>
       {videos.length > 0 && (
-        <ul className="mb-5 md:mb-4">
+        <ul className="mt-10 grid gap-x-5 gap-y-8 sm:grid-cols-3">
           {videos.map(({ id, snippet }) => (
-            <Entry key={id} note={format(new Date(snippet.publishedAt), "MMM d, yyyy")}>
+            <li key={id}>
               <a
                 href={`https://www.youtube.com/watch?v=${snippet.resourceId?.videoId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link"
+                className="group block"
               >
-                {snippet.title}
+                <img
+                  src={(snippet.thumbnails?.high ?? snippet.thumbnails?.medium)?.url}
+                  alt=""
+                  loading="lazy"
+                  className="aspect-video w-full rounded-xl bg-muted object-cover"
+                />
+                <h3 className="mt-3 text-base underline-offset-4 group-hover:underline">{snippet.title}</h3>
               </a>
-            </Entry>
+            </li>
           ))}
         </ul>
       )}
-      <a href={PLAYLIST_URL} target="_blank" rel="noopener noreferrer" className="link">
-        Full playlist on YouTube
+      <a
+        href={PLAYLIST_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="button mt-8 bg-foreground text-background"
+      >
+        View the playlist
       </a>
-    </Section>
+    </section>
   );
 };

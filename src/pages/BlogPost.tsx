@@ -11,9 +11,7 @@ const BlogPost = () => {
   if (!post) {
     return (
       <Page>
-        <div className="log-row mb-14 md:mb-[72px]">
-          <h1 className="page-title md:col-start-2">Post not found</h1>
-        </div>
+        <h1 className="page-title">Post not found</h1>
       </Page>
     );
   }
@@ -37,31 +35,19 @@ const BlogPost = () => {
 
   return (
     <Page>
-      <article className="log-row mb-14 gap-y-6 md:mb-[72px]">
-        <div className="text-muted-foreground">
-          <time dateTime={post.date.slice(0, 10)}>{format(new Date(post.date), "MMM d, yyyy")}</time>
-          <p>{post.category}</p>
-          <p>{post.reading_time} min read</p>
-          {post.tags.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-x-4 md:block">
-              {post.tags.map((tag) => (
-                <li key={tag}>
-                  <Link to={tagPath(tag)} className="link">
-                    {tag}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      <article className="mx-auto max-w-[720px]">
+        <p className="text-muted-foreground">
+          {post.category}, <time dateTime={post.date.slice(0, 10)}>{format(new Date(post.date), "MMM d, yyyy")}</time>,{" "}
+          {post.reading_time} min read
+        </p>
+        <h1 className="page-title mt-3">{post.title}</h1>
+        {post.featured_image && (
+          <img src={post.featured_image} alt="" className="mt-10 aspect-[16/10] w-full rounded-xl object-cover" />
+        )}
+        <div className="prose-reading mt-10" dangerouslySetInnerHTML={{ __html: post.body_html }} />
 
-        <div className="min-w-0">
-          <h1 className="page-title mb-8">{post.title}</h1>
-          {post.featured_image && (
-            <img src={post.featured_image} alt="" className="mb-8 aspect-[16/9] w-full object-cover" />
-          )}
-          <div className="prose-reading" dangerouslySetInnerHTML={{ __html: post.body_html }} />
-          <p className="mt-12 flex flex-wrap gap-x-6 gap-y-2">
+        <footer className="mt-16 flex flex-wrap justify-between gap-x-10 gap-y-4 border-t pt-6">
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to={isDaily ? DAILY_PATH : "/#writing"} className="link">
               {isDaily ? "More Daily Deposits" : "More writing"}
             </Link>
@@ -69,7 +55,18 @@ const BlogPost = () => {
               Share this
             </button>
           </p>
-        </div>
+          {post.tags.length > 0 && (
+            <ul className="flex flex-wrap gap-x-4 gap-y-2 text-muted-foreground">
+              {post.tags.map((tag) => (
+                <li key={tag}>
+                  <Link to={tagPath(tag)} className="underline-offset-4 hover:underline">
+                    {tag}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </footer>
       </article>
     </Page>
   );

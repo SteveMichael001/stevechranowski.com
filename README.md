@@ -50,7 +50,7 @@ export const siteConfig = {
 Each post is one Markdown file in **`src/content/posts/`**. Copy `_template.md`, name it `YYYY-MM-DD-some-title.md`, and fill it in. The file name sets the date and the link, so `2027-01-05-tiny-timer.md` becomes `/blog/tiny-timer`.
 
 - `title`, `category` and `excerpt` are required. Keep the quotes around the title and excerpt.
-- `category: Daily Deposits` lists the post on `/daily-deposits` instead of in the main Writing list.
+- `category: Daily Deposits` lists the post on `/daily-deposits` instead of in the main Writing section.
 - `tags` become links to `/blog/tag/<tag>`.
 - Optional: `featured_image` (a file in `public/images/`, written as `/images/name.png`), `featured: true`, `reading_time` (worked out for you if left out), `draft: true` (keeps the post off the site).
 
@@ -71,10 +71,6 @@ export const microUpdates: MicroUpdate[] = [
 ];
 ```
 
-### Homepage Pictures
-
-The picture wall is listed in **`src/data/wall.ts`**, and its image files are in `src/assets/wall/`.
-
 ### Adding Projects
 
 ```typescript
@@ -84,6 +80,7 @@ export const projects: Project[] = [
     title: "New Project",
     slug: "new-project",
     label: "In progress",
+    images: [picture], // imported from src/assets/pictures
     excerpt: "Short description...",
     link: "https://project-url.com",
     featured: true,
@@ -115,12 +112,13 @@ export const events: Event[] = [
 
 Defined in `src/index.css` and `tailwind.config.ts`:
 
-**Colors:** pale blue gray background, near-black text, gray for dates and notes. No accent color.
+**Colors:** warm off-white pages, a near-black homepage top, no accent color.
 
-**Typography:** Atkinson Hyperlegible Next everywhere, two sizes.
+**Typography:** Geist, medium weight for headings. No italics, all caps labels or heavy weights.
+
+**Portrait:** `src/components/Portrait.tsx` draws Steve's portrait with the letters of the tagline, from brightness values in `src/data/portrait-grid.json`.
 
 **Layout:**
-- Every page is a label on the left and content on the right (`Section` and `Entry` in `src/components/Section.tsx`), stacked on phones
 - Mobile-first breakpoints: 420, 768, 1024, 1440px
 
 ---

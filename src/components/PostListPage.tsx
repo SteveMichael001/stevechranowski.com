@@ -11,12 +11,8 @@ interface PostListPageProps {
 
 export const PostListPage = ({ title, intro, posts, emptyText }: PostListPageProps) => (
   <Page>
-    <div className="log-row mb-14 md:mb-[72px]">
-      <div className="md:col-start-2">
-        <h1 className="page-title break-words">{title}</h1>
-        <p className="mb-10 text-muted-foreground">{intro}</p>
-        {posts.length > 0 ? <PostList posts={posts} showExcerpts /> : <p>{emptyText}</p>}
-      </div>
-    </div>
+    <h1 className="page-title break-words">{title}</h1>
+    <p className="mb-10 mt-3 text-muted-foreground">{intro}</p>
+    {posts.length > 0 ? <PostList posts={posts} showExcerpts /> : <p className="border-t pt-6">{emptyText}</p>}
   </Page>
 );

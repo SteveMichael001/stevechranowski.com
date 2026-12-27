@@ -5,35 +5,40 @@
 /* All colors are HSL. */
 @layer base {
   :root {
-    --background: 200 14% 91%;
-    --foreground: 200 16% 7%;
+    --background: 40 29% 94%;
+    --foreground: 33 13% 14%;
 
-    --card: 200 14% 91%;
-    --card-foreground: 200 16% 7%;
+    --card: 40 29% 97%;
+    --card-foreground: 33 13% 14%;
 
-    --popover: 200 14% 91%;
-    --popover-foreground: 200 16% 7%;
+    --popover: 40 29% 97%;
+    --popover-foreground: 33 13% 14%;
 
-    --primary: 200 16% 7%;
-    --primary-foreground: 200 14% 91%;
+    --primary: 33 13% 14%;
+    --primary-foreground: 40 29% 94%;
 
-    --secondary: 200 12% 85%;
-    --secondary-foreground: 200 16% 7%;
+    --secondary: 38 22% 89%;
+    --secondary-foreground: 33 13% 14%;
 
-    --muted: 200 12% 85%;
-    --muted-foreground: 201 8% 33%;
+    --muted: 38 22% 89%;
+    --muted-foreground: 33 12% 33%;
 
-    --accent: 200 16% 7%;
-    --accent-foreground: 200 14% 91%;
+    --accent: 33 13% 14%;
+    --accent-foreground: 40 29% 94%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 200 10% 76%;
-    --input: 200 10% 76%;
-    --ring: 200 16% 7%;
+    --border: 36 14% 82%;
+    --input: 36 14% 82%;
+    --ring: 33 13% 14%;
 
-    --radius: 0;
+    /* The dark area at the top of the homepage */
+    --hero: 30 6% 6%;
+    --hero-foreground: 42 35% 93%;
+    --hero-muted: 37 10% 63%;
+
+    --radius: 0.5rem;
   }
 
   * {
@@ -41,32 +46,87 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased text-lg md:text-xl;
-    font-family: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
-    line-height: 1.5;
+    @apply bg-background text-foreground antialiased text-lg;
+    font-family: 'Geist Variable', system-ui, sans-serif;
+    line-height: 28px;
   }
 
   :focus-visible {
-    outline: 2px solid hsl(var(--foreground));
+    outline: 2px solid currentColor;
     outline-offset: 3px;
   }
 }
 
 @layer components {
-  .log-page {
-    @apply min-h-screen pt-8 pb-10 md:pt-[72px];
-    padding-inline: clamp(20px, 6vw, 96px);
+  /* Page width and side margins. */
+  .shell {
+    padding-inline: max(24px, calc((100% - 1200px) / 2));
   }
 
-  /* Label on the left, content on the right. Stacked on phones. */
-  .log-row {
-    @apply grid gap-y-4 md:grid-cols-[220px_minmax(0,760px)] md:gap-x-10;
+  .section {
+    @apply scroll-mt-0 pt-20 md:pt-32;
+  }
+
+  .section-title {
+    @apply text-[32px] leading-9 tracking-[-0.02em] md:text-[40px] md:leading-[44px];
   }
 
   .page-title {
-    @apply font-semibold text-[25px] md:text-[28px];
-    line-height: 1.3;
+    @apply text-[36px] leading-[1.1] tracking-[-0.02em] md:text-5xl md:leading-[1.08];
     text-wrap: balance;
+  }
+
+  .item-title {
+    @apply text-[22px] leading-7 underline-offset-4;
+  }
+
+  :is(.section-title, .page-title, .item-title, h1, h2, h3) {
+    @apply font-medium;
+  }
+
+  .button {
+    @apply inline-flex h-12 items-center rounded-lg px-5 text-base font-medium transition-opacity hover:opacity-85;
+  }
+
+  .hero {
+    @apply relative flex flex-col overflow-hidden bg-hero text-hero-foreground;
+    height: 100svh;
+    min-height: 640px;
+  }
+
+  /* Phones and tablets: centered above the text, fading out behind it. */
+  .portrait {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    width: min(116%, 62svh);
+    aspect-ratio: 1114 / 1270;
+    transform: translateX(-50%);
+    mask-image: linear-gradient(transparent 2%, #000 14%, #000 60%, transparent 96%);
+  }
+
+  /* Computers: on the right, as tall as the screen allows, fading out on both sides. */
+  @media (min-width: 1024px) {
+    .portrait {
+      top: auto;
+      bottom: 0;
+      left: auto;
+      right: max(0px, calc((100% - 1200px) / 2 - 24px));
+      width: min(87.7svh, 56vw, 790px);
+      transform: none;
+      mask-image: linear-gradient(to right, transparent, #000 24%, #000 86%, transparent),
+        linear-gradient(transparent 4%, #000 18%);
+      mask-composite: intersect;
+    }
+  }
+
+  /* Two big and three small on phones, one row on computers. */
+  .posters {
+    @apply grid grid-cols-6 gap-3 md:grid-cols-5;
+  }
+
+  .posters > * {
+    @apply col-span-2 [&:nth-child(-n+2)]:col-span-3 md:!col-span-1;
   }
 
   .link {
@@ -74,12 +134,16 @@
   }
 
   /* The body of a post, written in Markdown or HTML. */
+  .prose-reading {
+    @apply text-[19px] leading-8;
+  }
+
   .prose-reading > * + * {
     margin-top: 1em;
   }
 
   .prose-reading :is(h1, h2, h3) {
-    @apply font-semibold;
+    @apply text-2xl leading-8 tracking-[-0.01em];
     margin-top: 2em;
   }
 
@@ -96,11 +160,11 @@
   }
 
   .prose-reading code {
-    @apply bg-muted px-1 text-[0.9em];
+    @apply bg-muted px-1 rounded text-[0.9em];
   }
 
   .prose-reading pre {
-    @apply bg-muted p-4 overflow-x-auto;
+    @apply bg-muted rounded-lg p-4 overflow-x-auto;
   }
 
   .prose-reading :is(ul, ol) {

@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { Entry } from "@/components/Section";
 import type { BlogPost } from "@/data/posts";
 
 interface PostListProps {
@@ -8,15 +7,22 @@ interface PostListProps {
   showExcerpts?: boolean;
 }
 
+export const PostMeta = ({ post }: { post: BlogPost }) => (
+  <p className="mt-3 text-sm text-muted-foreground">
+    {post.category}, <time dateTime={post.date.slice(0, 10)}>{format(new Date(post.date), "MMM d, yyyy")}</time>
+  </p>
+);
+
 export const PostList = ({ posts, showExcerpts = false }: PostListProps) => (
   <ul>
     {posts.map((post) => (
-      <Entry key={post.slug} note={<time dateTime={post.date.slice(0, 10)}>{format(new Date(post.date), "MMM d, yyyy")}</time>}>
-        <Link to={`/blog/${post.slug}`} className="link">
-          {post.title}
+      <li key={post.slug} className="border-t">
+        <Link to={`/blog/${post.slug}`} className="group block py-6">
+          <h3 className="item-title group-hover:underline">{post.title}</h3>
+          {showExcerpts && <p className="mt-2 max-w-[65ch] text-muted-foreground">{post.excerpt}</p>}
+          <PostMeta post={post} />
         </Link>
-        {showExcerpts && <p className="text-muted-foreground">{post.excerpt}</p>}
-      </Entry>
+      </li>
     ))}
   </ul>
 );

@@ -2,8 +2,8 @@
 title: "The Life I'd Like to Lead"
 category: Essays
 tags: [personal, potential, goals, growth]
-excerpt: "The idea of potential has been on my mind. My grandfather seared it into my brain. I've always believed I had the greatest potential in my generation of the family—now it's time to execute."
-featured_image: /images/the-life-id-like-to-lead-banner.png
+excerpt: "The idea of potential has been on my mind. My grandfather seared it into my brain. I've always believed I had the greatest potential in my generation of the family. Now it's time to execute."
+featured_image: /images/the-life-id-like-to-lead-banner.webp
 featured: true
 reading_time: 6
 ---
