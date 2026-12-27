@@ -13,8 +13,9 @@ export default {
       },
     },
     extend: {
-      fontFamily: {
-        mono: ['Geist Mono Variable', 'monospace'],
+      screens: {
+        // Wide enough to put the homepage portrait beside the headline instead of above it.
+        beside: { raw: "(min-width: 700px) and (min-aspect-ratio: 1/1)" },
       },
       colors: {
         border: "hsl(var(--border))",

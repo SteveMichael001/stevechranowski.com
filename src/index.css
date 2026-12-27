@@ -89,34 +89,26 @@
   }
 
   .hero {
-    @apply relative flex flex-col overflow-hidden bg-hero text-hero-foreground;
-    height: 100svh;
-    min-height: 640px;
+    @apply flex flex-col overflow-hidden bg-hero text-hero-foreground;
   }
 
-  /* Phones and tablets: centered above the text, fading out behind it. */
+  /* Small, above the headline on tall screens and beside it on wide ones. Every edge fades into the background. */
   .portrait {
-    position: absolute;
-    top: 40px;
-    left: 50%;
-    width: min(116%, 62svh);
-    aspect-ratio: 1114 / 1270;
-    transform: translateX(-50%);
-    mask-image: linear-gradient(transparent 2%, #000 14%, #000 60%, transparent 96%);
+    @apply shrink-0;
+    width: 190px;
+    height: auto;
+    mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent),
+      linear-gradient(transparent, #000 14%, #000 82%, transparent);
+    mask-composite: intersect;
   }
 
-  /* Computers: on the right, as tall as the screen allows, fading out on both sides. */
-  @media (min-width: 1024px) {
+  @media screen(beside) {
+    .hero {
+      min-height: min(100svh, 680px);
+    }
+
     .portrait {
-      top: auto;
-      bottom: 0;
-      left: auto;
-      right: max(0px, calc((100% - 1200px) / 2 - 24px));
-      width: min(87.7svh, 56vw, 790px);
-      transform: none;
-      mask-image: linear-gradient(to right, transparent, #000 24%, #000 86%, transparent),
-        linear-gradient(transparent 4%, #000 18%);
-      mask-composite: intersect;
+      width: clamp(240px, 26vw, 320px);
     }
   }
 
