@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
+import { DepositTicker } from "@/components/deposit-ticker/DepositTicker";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { PostList, PostMeta } from "@/components/PostList";
 import { Projects } from "@/components/Projects";
 import { Watching } from "@/components/Watching";
-import { blogPosts, dailyPosts, DAILY_CATEGORY, DAILY_PATH } from "@/data/posts";
+import { blogPosts, dailyPosts, DAILY_CATEGORY, DAILY_EMPTY, DAILY_INTRO, DAILY_PATH } from "@/data/posts";
 import { siteConfig } from "@/data/siteData";
 
 const RECENT_DAILY = 3;
@@ -26,17 +27,29 @@ const Index = () => (
         </div>
       </section>
 
-      {dailyPosts.length > 0 && (
-        <section id="daily" className="section">
-          <div className="mb-10 flex items-baseline justify-between gap-4">
+      <section id="daily" className="section">
+        <div className="grid items-center gap-x-12 gap-y-4 md:grid-cols-[4fr_8fr]">
+          <div>
             <h2 className="section-title">{DAILY_CATEGORY}</h2>
-            <Link to={DAILY_PATH} className="shrink-0 underline-offset-4 hover:underline">
-              See all
-            </Link>
+            <p className="mt-3 max-w-[30ch] text-muted-foreground">{DAILY_INTRO}</p>
+            <p className="mt-6">
+              {dailyPosts.length > 0 ? (
+                <Link to={DAILY_PATH} className="link">
+                  See all
+                </Link>
+              ) : (
+                DAILY_EMPTY
+              )}
+            </p>
           </div>
-          <PostList posts={dailyPosts.slice(0, RECENT_DAILY)} />
-        </section>
-      )}
+          <DepositTicker count={dailyPosts.length} />
+        </div>
+        {dailyPosts.length > 0 && (
+          <div className="mt-10">
+            <PostList posts={dailyPosts.slice(0, RECENT_DAILY)} />
+          </div>
+        )}
+      </section>
 
       <section id="writing" className="section">
         <h2 className="section-title">Writing</h2>
