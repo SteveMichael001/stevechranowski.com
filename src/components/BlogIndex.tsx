@@ -1,16 +1,15 @@
-import { blogPosts } from "@/data/siteData";
+import { blogPosts, dailyPosts, DAILY_CATEGORY, DAILY_PATH } from "@/data/posts";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { Clock } from "lucide-react";
+import { PostList } from "@/components/PostList";
 import { Reveal } from "@/components/Reveal";
 
 export const BlogIndex = () => {
-  const publishedPosts = blogPosts
-    .filter((p) => p.published)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  const featuredPost = publishedPosts.find((p) => p.featured);
-  const recentPosts = publishedPosts.filter((p) => !p.featured).slice(0, 5);
+  const featuredPost = blogPosts.find((p) => p.featured);
+  // Daily posts get their own list below, so they don't push longer pieces off the page.
+  const recentPosts = blogPosts.filter((p) => !p.featured && p.category !== DAILY_CATEGORY).slice(0, 5);
+  const recentDaily = dailyPosts.slice(0, 3);
 
   return (
     <section id="writing" className="py-24 md:py-32 px-5 md:px-10">
@@ -69,7 +68,7 @@ export const BlogIndex = () => {
         {/* Recent Posts Grid */}
         <div className="grid md:grid-cols-2 gap-8">
           {recentPosts.map((post) => (
-            <Link key={post.id} to={`/blog/${post.slug}`} className="group">
+            <Link key={post.slug} to={`/blog/${post.slug}`} className="group">
               <article className="bg-card border border-border rounded-lg p-6 h-full flex flex-col transition-colors hover:border-accent/50">
                 <div className="flex items-center gap-3 mb-3 text-sm text-muted-foreground">
                   <time>{format(new Date(post.date), "MMM d, yyyy")}</time>
@@ -94,6 +93,19 @@ export const BlogIndex = () => {
             </Link>
           ))}
         </div>
+
+        {/* Daily Deposits */}
+        {recentDaily.length > 0 && (
+          <div className="mt-16">
+            <div className="flex items-baseline justify-between gap-4 mb-6">
+              <h3 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground">{DAILY_CATEGORY}</h3>
+              <Link to={DAILY_PATH} className="shrink-0 text-muted-foreground transition-colors hover:text-accent">
+                See all
+              </Link>
+            </div>
+            <PostList posts={recentDaily} />
+          </div>
+        )}
       </Reveal>
     </section>
   );
