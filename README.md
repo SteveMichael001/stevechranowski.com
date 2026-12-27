@@ -116,7 +116,7 @@ Defined in `src/index.css` and `tailwind.config.ts`:
 
 **Typography:** Geist, medium weight for headings. No italics, all caps labels or heavy weights.
 
-**Portrait:** `src/assets/pictures/portrait.webp` is Steve's portrait drawn with the letters of the tagline, made from `src/assets/portrait.png`. `.portrait` in `src/index.css` sets its size and fades its edges.
+**Homepage picture:** `src/components/HeroCollage.tsx` puts a sticker of Steve (`src/assets/pictures/steve-sticker.webp`, made from `src/assets/portrait.png`) on top of four event posters.
 
 **Layout:**
 - Mobile-first breakpoints: 420, 768, 1024, 1440px
