@@ -2,15 +2,15 @@
 title: "The Life I'd Like to Lead"
 category: Essays
 tags: [personal, potential, goals, growth]
-excerpt: "The idea of potential has been on my mind. My grandfather seared it into my brain. I've always believed I had the greatest potential in my generation of the family—now it's time to execute."
-featured_image: /images/the-life-id-like-to-lead-banner.png
+excerpt: "The idea of potential has been on my mind. My grandfather seared it into my brain. I've always believed I had the greatest potential in my generation of the family. Now it's time to execute."
+featured_image: /images/the-life-id-like-to-lead-banner.webp
 featured: true
 reading_time: 6
 ---
 
 <h2>Potential</h2>
 
-<p class="drop-cap">The idea of potential has been on my mind. My grandfather seared it into my brain. He'd say something along the lines of, "You all have very high potential, but it's your call on what you do with it." I thought about it more a couple of years ago when he passed. I could bullshit reasons as to why, but I've always believed I had the greatest potential in my generation of the family. Nothing against the others. I wouldn't be surprised if they feel the same way about me.</p>
+<p class="drop-cap">The idea of potential has been on my mind. My grandfather seared it into my brain. He'd say something along the lines of, "You all have very high potential, but it's your call on what you do with it." I thought about it more a couple of years ago when he passed. I could bullshit reasons as to why, but I've always believed I had the greatest potential in my generation of the family. Nothing against the others. Call me crazy or egotistical.</p>
 
 <p>I still believe this to be true, but I think I've done a pseudo shit job of executing on that potential.</p>
 

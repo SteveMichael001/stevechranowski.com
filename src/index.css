@@ -2,117 +2,173 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
-All colors MUST be HSL.
-*/
-
+/* All colors are HSL. */
 @layer base {
   :root {
-    /* Warm "baseball leather" white base + warm monochrome accent */
-    --background: 38 30% 94%; /* warm leather white */
-    --foreground: 30 13% 14%; /* warm espresso near-black */
+    --background: 40 29% 94%;
+    --foreground: 33 13% 14%;
 
-    --card: 40 33% 97%;
-    --card-foreground: 30 13% 14%;
+    --card: 40 29% 97%;
+    --card-foreground: 33 13% 14%;
 
-    --popover: 40 33% 97%;
-    --popover-foreground: 30 13% 14%;
+    --popover: 40 29% 97%;
+    --popover-foreground: 33 13% 14%;
 
-    --primary: 30 13% 14%; /* warm espresso */
-    --primary-foreground: 40 33% 97%;
+    --primary: 33 13% 14%;
+    --primary-foreground: 40 29% 94%;
 
     --secondary: 38 22% 89%;
-    --secondary-foreground: 30 13% 14%;
+    --secondary-foreground: 33 13% 14%;
 
-    --muted: 38 22% 90%;
-    --muted-foreground: 32 9% 40%;
+    --muted: 38 22% 89%;
+    --muted-foreground: 33 12% 33%;
 
-    /* Warm monochrome accent (no color) */
-    --accent: 30 13% 14%;
-    --accent-foreground: 40 33% 97%;
+    --accent: 33 13% 14%;
+    --accent-foreground: 40 29% 94%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 36 18% 84%;
-    --input: 36 18% 84%;
-    --ring: 30 13% 14%;
+    --border: 36 14% 82%;
+    --input: 36 14% 82%;
+    --ring: 33 13% 14%;
 
-    --radius: 0.25rem;
+    /* The dark area at the top of the homepage */
+    --hero: 30 6% 6%;
+    --hero-foreground: 42 35% 93%;
+    --hero-muted: 37 10% 63%;
 
-    /* Custom tokens for notebook feel */
-    --content-width: 1100px;
-    --reading-width: 780px;
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --shadow-subtle: 0 1px 3px 0 hsl(210 15% 46% / 0.08);
-    --shadow-card: 0 2px 8px 0 hsl(210 15% 46% / 0.1);
+    --radius: 0.5rem;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    /* Geist as the brand/display + UI sans; replaces the generic Inter default */
-    font-family: 'Geist Variable', 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    @apply bg-background text-foreground antialiased text-lg;
+    font-family: 'Geist Variable', system-ui, sans-serif;
+    line-height: 28px;
   }
 
-  /* Reading typography — serif is intentional here (long-form editorial reading), not a brand default */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Page width and side margins. */
+  .shell {
+    padding-inline: max(24px, calc((100% - 1200px) / 2));
+  }
+
+  .section {
+    @apply scroll-mt-0 pt-20 md:pt-32;
+  }
+
+  .section-title {
+    @apply text-[32px] leading-9 tracking-[-0.02em] md:text-[40px] md:leading-[44px];
+  }
+
+  .page-title {
+    @apply text-[36px] leading-[1.1] tracking-[-0.02em] md:text-5xl md:leading-[1.08];
+    text-wrap: balance;
+  }
+
+  .item-title {
+    @apply text-[22px] leading-7 underline-offset-4;
+  }
+
+  :is(.section-title, .page-title, .item-title, h1, h2, h3) {
+    @apply font-medium;
+  }
+
+  .button {
+    @apply inline-flex h-12 items-center rounded-lg px-5 text-base font-medium transition-opacity hover:opacity-85;
+  }
+
+  .hero {
+    @apply relative flex flex-col overflow-hidden bg-hero text-hero-foreground;
+    height: 100svh;
+    min-height: 640px;
+  }
+
+  /* Phones and tablets: centered above the text, fading out behind it. */
+  .portrait {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    width: min(116%, 62svh);
+    aspect-ratio: 1114 / 1270;
+    transform: translateX(-50%);
+    mask-image: linear-gradient(transparent 2%, #000 14%, #000 60%, transparent 96%);
+  }
+
+  /* Computers: on the right, as tall as the screen allows, fading out on both sides. */
+  @media (min-width: 1024px) {
+    .portrait {
+      top: auto;
+      bottom: 0;
+      left: auto;
+      right: max(0px, calc((100% - 1200px) / 2 - 24px));
+      width: min(87.7svh, 56vw, 790px);
+      transform: none;
+      mask-image: linear-gradient(to right, transparent, #000 24%, #000 86%, transparent),
+        linear-gradient(transparent 4%, #000 18%);
+      mask-composite: intersect;
+    }
+  }
+
+  /* Two big and three small on phones, one row on computers. */
+  .posters {
+    @apply grid grid-cols-6 gap-3 md:grid-cols-5;
+  }
+
+  .posters > * {
+    @apply col-span-2 [&:nth-child(-n+2)]:col-span-3 md:!col-span-1;
+  }
+
+  .link {
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+
+  /* The body of a post, written in Markdown or HTML. */
   .prose-reading {
-    font-family: Georgia, 'Times New Roman', serif;
-    @apply text-foreground leading-relaxed;
+    @apply text-[19px] leading-8;
   }
 
-  .prose-reading h1,
-  .prose-reading h2,
-  .prose-reading h3 {
-    @apply font-normal tracking-tight;
-    font-family: Georgia, 'Times New Roman', serif;
+  .prose-reading > * + * {
+    margin-top: 1em;
   }
 
-  .prose-reading h1 {
-    @apply text-4xl md:text-5xl mb-6;
+  .prose-reading :is(h1, h2, h3) {
+    @apply text-2xl leading-8 tracking-[-0.01em];
+    margin-top: 2em;
   }
 
-  .prose-reading h2 {
-    @apply text-3xl md:text-4xl mt-12 mb-4;
-  }
-
-  .prose-reading h3 {
-    @apply text-2xl md:text-3xl mt-8 mb-3;
-  }
-
-  .prose-reading p {
-    @apply mb-6 text-base md:text-lg;
-    line-height: 1.75;
-  }
-
-  .prose-reading blockquote {
-    @apply border-l-4 border-accent pl-6 italic my-8 text-muted-foreground;
-  }
-
-  .prose-reading code {
-    @apply bg-muted px-1.5 py-0.5 rounded text-sm font-mono;
-  }
-
-  .prose-reading pre {
-    @apply bg-muted p-4 rounded-lg overflow-x-auto my-6;
+  .prose-reading > :first-child {
+    margin-top: 0;
   }
 
   .prose-reading a {
-    @apply text-foreground underline decoration-1 underline-offset-2 hover:text-muted-foreground hover:decoration-2 transition-all;
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
   }
 
-  .prose-reading img {
-    @apply rounded-lg my-8 w-full;
+  .prose-reading blockquote {
+    @apply pl-6 text-muted-foreground;
   }
 
-  .prose-reading ul,
-  .prose-reading ol {
-    @apply my-6 pl-6 space-y-3;
+  .prose-reading code {
+    @apply bg-muted px-1 rounded text-[0.9em];
+  }
+
+  .prose-reading pre {
+    @apply bg-muted rounded-lg p-4 overflow-x-auto;
+  }
+
+  .prose-reading :is(ul, ol) {
+    @apply pl-6 space-y-2;
   }
 
   .prose-reading ul {
@@ -122,37 +178,4 @@ All colors MUST be HSL.
   .prose-reading ol {
     @apply list-decimal;
   }
-
-  .prose-reading li {
-    @apply text-base md:text-lg leading-relaxed pl-2;
-  }
-
-  /* Drop cap for featured posts */
-  .drop-cap::first-letter {
-    @apply float-left text-6xl md:text-7xl leading-none mr-2 mt-1;
-    font-family: Georgia, 'Times New Roman', serif;
-  }
-}
-
-/* Hero entrance + scroll reveals are handled by the Motion library (spring
-   physics) in the components. Only the continuous marquee lives in CSS — a
-   GPU-composited linear loop is the smoothest way to run an infinite band. */
-
-/* Kinetic marquee band (single, deliberate). Slower + composited so it glides;
-   pauses when the user hovers it. */
-@keyframes marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
-}
-.marquee-track {
-  animation: marquee 38s linear infinite;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-@media (hover: hover) {
-  .marquee-band:hover .marquee-track { animation-play-state: paused; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
 }

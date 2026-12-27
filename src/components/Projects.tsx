@@ -1,71 +1,51 @@
-import { projects } from "@/data/siteData";
-import { ExternalLink } from "lucide-react";
-import { ProjectCarousel } from "./ProjectCarousel";
-import { Reveal } from "@/components/Reveal";
+import type { ReactNode } from "react";
+import { projects, type Project } from "@/data/siteData";
+import { cn } from "@/lib/utils";
 
-export const Projects = () => {
-  return (
-    <section id="projects" className="py-24 md:py-32 px-5 md:px-10 bg-muted/30">
-      <Reveal className="w-full max-w-[1100px] mx-auto">
-        <h2 className="text-4xl md:text-6xl font-black tracking-[-0.03em] leading-[0.95] text-foreground">
-          Projects
-        </h2>
-        <p className="mt-4 mb-12 text-muted-foreground">Things I'm building. Experiments worth sharing.</p>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project) => (
-            <article
-              key={project.id}
-              className="bg-card border border-border rounded-lg overflow-hidden h-full flex flex-col group transition-colors hover:border-accent/50"
-            >
-              <div className="aspect-square bg-muted relative overflow-hidden">
-                {project.images && project.images.length > 0 ? (
-                  <ProjectCarousel images={project.images} title={project.title} />
-                ) : project.image ? (
-                  <img src={project.image} alt={project.title} className="w-full h-full object-contain bg-black" />
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
-                    <span className="text-sm">Project</span>
-                  </div>
-                )}
-                {project.tags.includes("in progress") && (
-                  <span className="absolute top-3 left-3 z-10 inline-flex items-center rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-accent-foreground">
-                    In progress
-                  </span>
-                )}
-              </div>
-              <div className="p-6 flex-grow flex flex-col">
-                {project.link ? (
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-start justify-between mb-2"
-                  >
-                    <h3 className="text-xl font-semibold tracking-tight text-foreground transition-colors group-hover:text-accent">
-                      {project.title}
-                    </h3>
-                    <ExternalLink
-                      className="h-4 w-4 text-muted-foreground flex-shrink-0 ml-2 transition-colors group-hover:text-accent"
-                      strokeWidth={1.75}
-                    />
-                  </a>
-                ) : (
-                  <h3 className="text-xl font-semibold tracking-tight text-foreground mb-2">{project.title}</h3>
-                )}
-                <p className="text-muted-foreground text-sm leading-relaxed mb-4 flex-grow">{project.excerpt}</p>
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span key={tag} className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </Reveal>
-    </section>
+const ProjectLink = ({ link, children }: { link: string; children: ReactNode }) =>
+  link ? (
+    <a href={link} target="_blank" rel="noopener noreferrer" className="group block">
+      {children}
+    </a>
+  ) : (
+    <>{children}</>
   );
-};
+
+const ProjectCard = ({ project }: { project: Project }) => (
+  <ProjectLink link={project.link}>
+    {project.images.length === 1 ? (
+      <img
+        src={project.images[0]}
+        alt=""
+        className="aspect-[4/3] w-full rounded-xl object-cover object-top md:aspect-auto md:h-96"
+      />
+    ) : (
+      <div className="posters">
+        {project.images.map((image) => (
+          <img key={image} src={image} alt="" className="aspect-square w-full rounded-xl object-cover" />
+        ))}
+      </div>
+    )}
+    <h3 className={cn("item-title mt-5", project.link && "group-hover:underline")}>{project.title}</h3>
+    <p className="mt-2 max-w-[56ch] text-muted-foreground">{project.excerpt}</p>
+    <p className="mt-3 text-sm text-muted-foreground">{project.label}</p>
+  </ProjectLink>
+);
+
+/** Projects with one picture sit two to a row. Ones with several get the full width. */
+export const Projects = () => (
+  <section id="projects" className="section">
+    <h2 className="section-title">Projects</h2>
+    <p className="mb-10 mt-3 text-muted-foreground">Things I'm building. Experiments worth sharing.</p>
+    <div className="grid gap-x-10 gap-y-12 md:grid-cols-12 md:gap-y-16">
+      {projects.map((project, index) => (
+        <article
+          key={project.id}
+          className={project.images.length > 1 ? "md:col-span-12" : index % 2 ? "md:col-span-5" : "md:col-span-7"}
+        >
+          <ProjectCard project={project} />
+        </article>
+      ))}
+    </div>
+  </section>
+);

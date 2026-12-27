@@ -1,126 +1,74 @@
-import { useParams, Link } from "react-router-dom";
-import { blogPosts, tagPath } from "@/data/posts";
+import { Link, useParams } from "react-router-dom";
 import { format } from "date-fns";
-import { Clock, ArrowLeft, Share2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Footer } from "@/components/Footer";
+import { Page } from "@/components/Page";
+import { blogPosts, DAILY_CATEGORY, DAILY_PATH, tagPath } from "@/data/posts";
 
 const BlogPost = () => {
   const { slug } = useParams();
-  const post = blogPosts.find(p => p.slug === slug);
+  const post = blogPosts.find((p) => p.slug === slug);
 
   if (!post) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="text-center">
-          <h1 className="text-4xl font-normal mb-4">Post not found</h1>
-          <Link to="/">
-            <Button variant="outline">Back home</Button>
-          </Link>
-        </div>
-      </div>
+      <Page>
+        <h1 className="page-title">Post not found</h1>
+      </Page>
     );
   }
 
-  const handleShare = () => {
+  const handleShare = async () => {
     const url = window.location.href;
     if (navigator.share) {
-      navigator.share({ title: post.title, url });
-    } else {
-      navigator.clipboard.writeText(url);
-      toast.success("Link copied to clipboard");
+      // Closing the share sheet rejects, and that isn't a failure.
+      await navigator.share({ title: post.title, url }).catch(() => undefined);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Couldn't copy the link");
     }
   };
 
+  const isDaily = post.category === DAILY_CATEGORY;
+
   return (
-    <>
-      <article className="min-h-screen">
-        {/* Header */}
-        <header className="py-8 px-4 border-b border-border bg-background/95 backdrop-blur sticky top-0 z-10">
-          <div className="w-full max-w-[1100px] mx-auto flex items-center justify-between">
-            <Link to="/">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back
-              </Button>
-            </Link>
-            <Button variant="ghost" size="sm" onClick={handleShare}>
-              <Share2 className="h-4 w-4 mr-2" />
-              Share
-            </Button>
-          </div>
-        </header>
-
-        {/* Featured Image */}
+    <Page>
+      <article className="mx-auto max-w-[720px]">
+        <p className="text-muted-foreground">
+          {post.category}, <time dateTime={post.date.slice(0, 10)}>{format(new Date(post.date), "MMM d, yyyy")}</time>,{" "}
+          {post.reading_time} min read
+        </p>
+        <h1 className="page-title mt-3">{post.title}</h1>
         {post.featured_image && (
-          <div className="w-full max-w-[1100px] mx-auto px-4 py-8">
-            <div className="aspect-[21/9] rounded-lg overflow-hidden">
-              <img 
-                src={post.featured_image} 
-                alt={post.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
+          <img src={post.featured_image} alt="" className="mt-10 aspect-[16/10] w-full rounded-xl object-cover" />
         )}
+        <div className="prose-reading mt-10" dangerouslySetInnerHTML={{ __html: post.body_html }} />
 
-        {/* Content */}
-        <div className="py-16 px-4">
-          <div className="w-full max-w-[780px] mx-auto">
-            {/* Meta */}
-            <div className="flex flex-wrap items-center gap-3 mb-6 text-sm text-muted-foreground">
-              <time>{format(new Date(post.date), 'MMMM d, yyyy')}</time>
-              <span>·</span>
-              <div className="flex items-center gap-1">
-                <Clock className="h-3 w-3" />
-                {post.reading_time} min read
-              </div>
-              <span>·</span>
-              <span className="text-foreground">{post.category}</span>
-            </div>
-
-            {/* Title */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-normal tracking-tight mb-6 leading-tight">
-              {post.title}
-            </h1>
-
-            {/* Tags */}
-            <div className="flex flex-wrap gap-2 mb-12">
+        <footer className="mt-16 flex flex-wrap justify-between gap-x-10 gap-y-4 border-t pt-6">
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link to={isDaily ? DAILY_PATH : "/#writing"} className="link">
+              {isDaily ? "More Daily Deposits" : "More writing"}
+            </Link>
+            <button type="button" onClick={handleShare} className="link">
+              Share this
+            </button>
+          </p>
+          {post.tags.length > 0 && (
+            <ul className="flex flex-wrap gap-x-4 gap-y-2 text-muted-foreground">
               {post.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  to={tagPath(tag)}
-                  className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full hover:bg-muted hover:text-muted-foreground hover:underline transition-colors"
-                >
-                  {tag}
-                </Link>
+                <li key={tag}>
+                  <Link to={tagPath(tag)} className="underline-offset-4 hover:underline">
+                    {tag}
+                  </Link>
+                </li>
               ))}
-            </div>
-
-            {/* Body */}
-            <div 
-              className="prose-reading"
-              dangerouslySetInnerHTML={{ __html: post.body_html }}
-            />
-
-            {/* Footer CTA */}
-            <div className="mt-16 pt-8 border-t border-border">
-              <p className="text-muted-foreground mb-4">
-                Enjoyed this? <Link to="/#contact" className="text-foreground hover:text-muted-foreground hover:underline">Send me a note</Link> or <a href="#" onClick={handleShare} className="text-foreground hover:text-muted-foreground hover:underline">share it</a>.
-              </p>
-              <Link to="/#writing">
-                <Button variant="outline">
-                  ← More writing
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
+            </ul>
+          )}
+        </footer>
       </article>
-      
-      <Footer />
-    </>
+    </Page>
   );
 };
 
