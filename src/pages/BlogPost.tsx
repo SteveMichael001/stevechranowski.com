@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { blogPosts } from "@/data/siteData";
+import { blogPosts, tagPath } from "@/data/posts";
 import { format } from "date-fns";
 import { Clock, ArrowLeft, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -90,7 +90,7 @@ const BlogPost = () => {
               {post.tags.map((tag) => (
                 <Link
                   key={tag}
-                  to={`/blog/tag/${tag}`}
+                  to={tagPath(tag)}
                   className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full hover:bg-muted hover:text-muted-foreground hover:underline transition-colors"
                 >
                   {tag}

@@ -21,9 +21,9 @@ export const Footer = () => {
             <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-4">Navigate</h3>
             <nav className="flex flex-col gap-2">
               {[
-                ["#writing", "Writing"],
-                ["#projects", "Projects"],
-                ["#about", "About"],
+                ["/#writing", "Writing"],
+                ["/#projects", "Projects"],
+                ["/#about", "About"],
               ].map(([href, label]) => (
                 <a key={href} href={href} className="w-fit text-muted-foreground transition-colors hover:text-accent">
                   {label}

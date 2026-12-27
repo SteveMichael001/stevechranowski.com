@@ -8,3 +8,8 @@ interface Window {
     };
   };
 }
+
+declare module "virtual:posts" {
+  const posts: import("./data/posts").BlogPost[];
+  export default posts;
+}

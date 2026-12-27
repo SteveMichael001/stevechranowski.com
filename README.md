@@ -29,7 +29,7 @@ A calm, minimalist personal website. Built with React, TypeScript, and Tailwind 
 
 ## Content Management
 
-All content is editable in **`src/data/siteData.ts`**. This acts as a simple CMS.
+Blog posts are Markdown files in **`src/content/posts/`**. Everything else is in **`src/data/siteData.ts`**.
 
 ### Site Configuration
 
@@ -47,24 +47,14 @@ export const siteConfig = {
 
 ### Adding Blog Posts
 
-```typescript
-export const blogPosts: BlogPost[] = [
-  {
-    id: "post-7",
-    title: "Your Post Title",
-    slug: "your-post-slug",
-    date: "2025-10-15T10:00:00Z",
-    tags: ["tag1", "tag2"],
-    category: "Essays",
-    excerpt: "Short summary...",
-    body_html: `<p>Your content in HTML...</p>`,
-    reading_time: 5,
-    published: true,
-    featured: false
-  },
-  // ... existing posts
-];
-```
+Each post is one Markdown file in **`src/content/posts/`**. Copy `_template.md`, name it `YYYY-MM-DD-some-title.md`, and fill it in. The file name sets the date and the link, so `2027-01-05-tiny-timer.md` becomes `/blog/tiny-timer`.
+
+- `title`, `category` and `excerpt` are required. Keep the quotes around the title and excerpt.
+- `category: Daily Deposits` lists the post on `/daily-deposits` instead of in the main Writing grid.
+- `tags` become links to `/blog/tag/<tag>`.
+- Optional: `featured_image` (a file in `public/images/`, written as `/images/name.png`), `featured: true`, `reading_time` (worked out for you if left out), `draft: true` (keeps the post off the site).
+
+The build stops with a message naming the file if a post is missing something.
 
 ### Adding Micro-Updates
 
@@ -171,7 +161,7 @@ ga_measurement_id (set in siteData.ts for Google Analytics)
 
 ## Publishing Workflow
 
-1. **Edit content** in `src/data/siteData.ts`
+1. **Add a post** in `src/content/posts/`, or edit other content in `src/data/siteData.ts`
 2. **Commit & push** to GitHub
 3. **Vercel auto-deploys** from main branch
 
@@ -211,8 +201,10 @@ src/
 │   ├── ProjectCarousel.tsx
 │   ├── YouTubeFeed.tsx
 │   └── Footer.tsx
+├── content/posts/      # ← ADD POSTS HERE, one Markdown file each
 ├── data/
-│   └── siteData.ts     # ← EDIT THIS for content
+│   ├── posts.ts        # Loads the posts
+│   └── siteData.ts     # ← EDIT THIS for other content
 ├── pages/
 │   ├── Index.tsx       # Main hub page
 │   ├── BlogPost.tsx    # Individual post template
