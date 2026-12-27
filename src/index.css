@@ -92,7 +92,7 @@
     @apply flex flex-col overflow-hidden bg-hero text-hero-foreground;
   }
 
-  @media screen(beside) {
+  @screen md {
     .hero {
       min-height: min(100svh, 680px);
     }
