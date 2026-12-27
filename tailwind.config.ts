@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       screens: {
-        // Wide enough to put the homepage portrait beside the headline instead of above it.
+        // Wide enough to put the homepage picture beside the headline instead of above it.
         beside: { raw: "(min-width: 700px) and (min-aspect-ratio: 1/1)" },
       },
       colors: {

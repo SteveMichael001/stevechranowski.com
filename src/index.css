@@ -92,23 +92,9 @@
     @apply flex flex-col overflow-hidden bg-hero text-hero-foreground;
   }
 
-  /* Small, above the headline on tall screens and beside it on wide ones. Every edge fades into the background. */
-  .portrait {
-    @apply shrink-0;
-    width: 190px;
-    height: auto;
-    mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent),
-      linear-gradient(transparent, #000 14%, #000 82%, transparent);
-    mask-composite: intersect;
-  }
-
   @media screen(beside) {
     .hero {
       min-height: min(100svh, 680px);
-    }
-
-    .portrait {
-      width: clamp(240px, 26vw, 320px);
     }
   }
 
