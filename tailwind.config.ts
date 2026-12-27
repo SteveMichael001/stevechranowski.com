@@ -17,9 +17,6 @@ export default {
         // Wide enough to put the homepage portrait beside the headline instead of above it.
         beside: { raw: "(min-width: 700px) and (min-aspect-ratio: 1/1)" },
       },
-      fontFamily: {
-        mono: ['Geist Mono Variable', 'monospace'],
-      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

@@ -9,13 +9,13 @@ export const Hero = () => {
 
   return (
     <div className="hero">
-      <Portrait />
-      <Nav className="relative" />
-      <div className="shell relative mt-auto w-full pb-8 beside:my-auto beside:pb-[72px]">
-        <div className="beside:w-[min(560px,46vw)]">
-          <h1 className="text-[40px] leading-[1.04] tracking-[-0.03em] beside:max-w-[8em] beside:text-[clamp(44px,5vw,72px)]">
+      <Nav />
+      <div className="shell my-auto flex w-full flex-col gap-6 pb-12 pt-6 beside:flex-row beside:items-center beside:justify-between beside:gap-10 beside:pb-20">
+        <Portrait className="beside:order-last" />
+        <div>
+          <h1 className="text-[40px] leading-[1.04] tracking-[-0.03em] beside:text-[clamp(44px,5vw,72px)]">
             {siteConfig.hero_headline.split(/(?<=\.) /).map((sentence) => (
-              <span key={sentence} className="block">
+              <span key={sentence} className="block beside:max-w-[8em]">
                 {sentence}
               </span>
             ))}
