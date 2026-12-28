@@ -12,7 +12,7 @@ export const siteConfig = {
   site_tagline: "Doing things. Shamelessly sharing them.",
   hero_headline: "Doing things. Shamelessly sharing them.",
   hero_subhead: "Short notes, experiments, and an occasional musing by Steve Chranowski",
-  about_text: `I'm Steve. Building things, putting them out there, trying to leave my mark. By day, I'm in sales. By night, I'm building with AI, riffing with my business partner, staying active, and spending time with the wifey and pup. Designing a life I want to live, instead of going through the motions.
+  about_text: `I'm Steve. Building things, putting them out there, trying to leave my mark. By day, I do partnerships at Inman. By night, I'm building with AI, riffing with my business partner, staying active, and spending time with the wifey and pup. Designing a life I want to live, instead of going through the motions.
 
 Lately I'm trying to build and learn something every day, then share it here. I call them Daily Deposits. The first one is this homepage, which you can tear down.
 
