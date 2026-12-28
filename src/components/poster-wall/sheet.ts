@@ -110,6 +110,10 @@ export class Sheet {
     return this.looseCount === this.count;
   }
 
+  get isMostlyOff() {
+    return this.looseCount > this.count * 0.5;
+  }
+
   covers(x: number, y: number) {
     return !this.gone && Math.abs(x - this.x) < this.w / 2 && Math.abs(y - this.y) < this.h / 2;
   }

@@ -127,6 +127,12 @@ const seeded = (seed: number) => {
   return x - Math.floor(x);
 };
 
+interface Spot {
+  x: number;
+  y: number;
+  z: number;
+}
+
 interface Hooks {
   headline: string;
   calm: boolean;
@@ -176,7 +182,7 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
   let disposed = false;
   let lean = { x: 0, y: 0 };
   let leanTo = { x: 0, y: 0 };
-  let auto: { sheet: Sheet; from: { x: number; y: number }; start: number }[] = [];
+  let auto: { sheet: Sheet; from: Spot; to: Spot; start: number; time: number }[] = [];
   let reported = -1;
 
   const texture = (source: HTMLCanvasElement) => {
@@ -332,14 +338,15 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
         report();
       }
     } else {
-      auto = auto.filter(({ sheet, from, start }) => {
-        const t = (now - start) / 620;
+      auto = auto.filter(({ sheet, from, to, start, time }) => {
+        const t = (now - start) / time;
         if (t >= 1) {
           sheet.letGo();
           return false;
         }
         const e = t * t * (3 - 2 * t);
-        sheet.pull(from.x - e * sheet.w * 0.5, from.y - e * sheet.h * 1.45, 30 + Math.sin(e * Math.PI) * 190 + e * 120);
+        const lift = Math.sin(e * Math.PI) * 160;
+        sheet.pull(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e, from.z + (to.z - from.z) * e + lift);
         return true;
       });
       // The paper moves at the same speed on every screen, whatever its refresh rate.
@@ -385,7 +392,13 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
       sheet.gone = true;
     } else {
       const from = sheet.grab(sheet.x + sheet.w / 2, sheet.y + sheet.h / 2);
-      auto.push({ sheet, from, start: performance.now() });
+      auto.push({
+        sheet,
+        from: { ...from, z: 30 },
+        to: { x: from.x - sheet.w * 0.5, y: from.y - sheet.h * 1.45, z: 150 },
+        start: performance.now(),
+        time: 620,
+      });
     }
     wake();
   };
@@ -413,48 +426,98 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
       null,
     );
 
-  let held: { sheet: Sheet; id: number; x: number; y: number; gx: number; gy: number } | null = null;
-  let press: { x: number; y: number; href?: string } | null = null;
+  let held: { sheet: Sheet; x: number; y: number; at: Spot } | null = null;
+  let press: { id: number; x: number; y: number; href?: string } | null = null;
   let moved = false;
+  let trail: { x: number; y: number; t: number }[] = [];
+
+  /** The rest of the sheet follows the swipe, so one good swipe takes it all the way off. */
+  const rip = () => {
+    if (!held) return;
+    const { sheet, at } = held;
+    held = null;
+    if (sheet.isOff) return sheet.letGo();
+    const [first, end] = [trail[0], trail[trail.length - 1]];
+    const dx = end.x - first.x;
+    const dy = end.y - first.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const far = Math.max(sheet.w, sheet.h) * 1.5;
+    auto.push({
+      sheet,
+      from: at,
+      to: { x: at.x + (dx / length) * far, y: at.y + (dy / length) * far - sheet.h * 0.35, z: 190 },
+      start: performance.now(),
+      time: 460,
+    });
+  };
+
+  const take = (sheet: Sheet, x: number, y: number) => {
+    auto = auto.filter((pull) => pull.sheet !== sheet);
+    held = { sheet, x, y, at: { ...sheet.grab(x, y), z: 30 } };
+    held.x = x;
+    held.y = y;
+  };
 
   const onDown = (event: PointerEvent) => {
-    if (event.button !== 0 || pasteStart >= 0) return;
+    if (event.button !== 0 || pasteStart >= 0 || press) return;
     const { x, y } = aim(event);
-    const { sheet, href } = find(x, y);
     moved = false;
-    press = { x: event.clientX, y: event.clientY, href };
-    if (sheet) held = { sheet, id: event.pointerId, x, y, gx: NaN, gy: NaN };
+    trail = [{ x, y, t: event.timeStamp }];
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY, href: find(x, y).href };
     wake();
   };
   const onMove = (event: PointerEvent) => {
     const { x, y, nx, ny } = aim(event);
     if (event.pointerType === "mouse") leanTo = { x: nx, y: ny };
-    if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5) moved = true;
-    if (held && moved && held.id === event.pointerId) {
-      if (Number.isNaN(held.gx)) {
+    const { sheet, href } = find(x, y);
+    if (!press) canvas.style.cursor = sheet ? "grab" : href ? "pointer" : "default";
+    if (press?.id === event.pointerId) {
+      if (!moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5) {
+        moved = true;
         canvas.setPointerCapture(event.pointerId);
-        auto = auto.filter((pull) => pull.sheet !== held!.sheet);
-        const at = held.sheet.grab(held.x, held.y);
-        held.gx = at.x;
-        held.gy = at.y;
       }
-      const dx = x - held.x;
-      const dy = y - held.y;
-      held.sheet.pull(held.gx + dx, held.gy + dy, Math.min(210, 30 + Math.hypot(dx, dy) * 0.45));
-      canvas.style.cursor = "grabbing";
-    } else {
-      const { sheet, href } = find(x, y);
-      canvas.style.cursor = sheet ? "grab" : href ? "pointer" : "default";
+      if (moved && !hooks.calm) {
+        canvas.style.cursor = "grabbing";
+        trail = [...trail.filter(({ t }) => event.timeStamp - t < 120), { x, y, t: event.timeStamp }];
+        // A swipe that runs on into the next sheet takes that one too.
+        const next = sheet && sheet !== held?.sheet && !auto.some((pull) => pull.sheet === sheet);
+        if (next && (!held || held.sheet.isMostlyOff)) {
+          rip();
+          take(sheet, x, y);
+        }
+        if (held) {
+          const dx = x - held.x;
+          const dy = y - held.y;
+          const { at } = held;
+          held.x = x;
+          held.y = y;
+          held.at = { x: at.x + dx, y: at.y + dy, z: Math.min(210, at.z + Math.hypot(dx, dy) * 0.45) };
+          held.sheet.pull(held.at.x, held.at.y, held.at.z);
+        }
+      } else if (moved && sheet) {
+        tear(sheet);
+      }
     }
     wake();
   };
   const onUp = (event: PointerEvent) => {
-    if (press && !moved && event.type === "pointerup") {
-      if (held) tear(held.sheet);
+    if (press?.id !== event.pointerId) return;
+    if (event.type === "pointercancel") {
+      // The page started to scroll, so this wasn't a swipe on the paper.
+      held?.sheet.letGo();
+      held = null;
+    } else if (moved) {
+      const [first, end] = [trail[0], trail[trail.length - 1]];
+      const speed = Math.hypot(end.x - first.x, end.y - first.y) / Math.max(16, event.timeStamp - first.t);
+      if (speed > 0.25 || held?.sheet.isMostlyOff) rip();
+      else held?.sheet.letGo();
+      held = null;
+    } else {
+      const { x, y } = aim(event);
+      const { sheet } = find(x, y);
+      if (sheet) tear(sheet);
       else if (press.href) hooks.onOpen(press.href);
     }
-    if (held && moved) held.sheet.letGo();
-    held = null;
     press = null;
     wake();
   };
