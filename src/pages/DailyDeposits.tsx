@@ -5,15 +5,15 @@ import { DAILY_CATEGORY, DAILY_EMPTY, DAILY_INTRO, dailyPosts } from "@/data/pos
 
 const DailyDeposits = () => (
   <Page>
-    <div className="mb-10 grid items-center gap-x-12 gap-y-4 md:grid-cols-[4fr_8fr]">
+    <div className="columns mb-12 items-center !gap-y-4 md:grid-cols-2">
       <div>
         <h1 className="page-title">{DAILY_CATEGORY}</h1>
-        <p className="mt-3 max-w-[30ch] text-muted-foreground">{DAILY_INTRO}</p>
+        <p className="section-intro max-w-[30ch]">{DAILY_INTRO}</p>
       </div>
-      <DepositTicker count={dailyPosts.length} />
+      <DepositTicker count={dailyPosts.length} className="!aspect-[5/4]" />
     </div>
     {dailyPosts.length > 0 ? (
-      <PostList posts={dailyPosts} showExcerpts />
+      <PostList posts={dailyPosts} />
     ) : (
       <p className="border-t pt-6">{DAILY_EMPTY}</p>
     )}

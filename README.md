@@ -116,9 +116,11 @@ Defined in `src/index.css` and `tailwind.config.ts`:
 
 **Colors:** warm off-white pages, a near-black homepage top, no accent color.
 
-**Typography:** Geist, medium weight for headings. No italics, all caps labels or heavy weights.
+**Homepage top:** the headline is a paper billboard that visitors tear off to find the posters under it. The posters are listed in `src/components/poster-wall/art.ts`.
 
-**Layout:**
+**Typography:** Newsreader for headlines and titles, IBM Plex Sans for reading text, IBM Plex Mono in small capitals for labels and dates. All free. One weight for headlines, no italics.
+
+**Layout:** magazine style, with thin rules, square picture corners and ruled rows for lists.
 - Mobile-first breakpoints: 420, 768, 1024, 1440px
 
 ---

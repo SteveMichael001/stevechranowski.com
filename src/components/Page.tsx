@@ -6,7 +6,7 @@ import { Nav } from "@/components/Nav";
 export const Page = ({ children }: { children: ReactNode }) => (
   <div className="flex min-h-screen flex-col">
     <Nav />
-    <main className="shell w-full flex-1 pt-12 md:pt-20">{children}</main>
+    <main className="shell w-full flex-1 pt-12 lg:pt-24">{children}</main>
     <Footer />
   </div>
 );
