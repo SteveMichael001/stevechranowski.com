@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { drawBillboard, drawCreases, drawPosters, loadType } from "./art";
+import { drawBillboard, drawCreases, drawPosters, layOut, loadType } from "./art";
 import { Sheet } from "./sheet";
 
 const FIELD = 26;
@@ -17,6 +17,11 @@ const NOISE = /* glsl */ `
 const SCRAP = /* glsl */ `
   uniform sampler2D grain;
   uniform float seed;
+  uniform vec4 photos[PHOTOS];
+  bool onPhoto(vec2 p) {
+    for (int i = 0; i < PHOTOS; i++) if (all(lessThan(abs(p - photos[i].xy), photos[i].zw))) return true;
+    return false;
+  }
   float scrap(vec2 p) {
     vec2 e = min(p, 1.0 - p);
     float edge = 1.0 - smoothstep(0.0, 0.13, min(e.x, e.y));
@@ -60,7 +65,7 @@ const bakeNoise = (renderer: THREE.WebGLRenderer) => {
 
 type Shader = Parameters<THREE.Material["onBeforeCompile"]>[0];
 
-const paperMaterial = (map: THREE.Texture, bumpMap: THREE.Texture, grain: THREE.Texture, seed: number, kind: "sheet" | "scrap") => {
+const paperMaterial = (map: THREE.Texture, bumpMap: THREE.Texture, grain: THREE.Texture, seed: number, kind: "sheet" | "scrap", photos: THREE.Vector4[]) => {
   const material = new THREE.MeshStandardMaterial({
     map,
     bumpMap,
@@ -68,16 +73,18 @@ const paperMaterial = (map: THREE.Texture, bumpMap: THREE.Texture, grain: THREE.
     roughness: 0.88,
     side: kind === "sheet" ? THREE.DoubleSide : THREE.FrontSide,
   });
+  material.defines = { ...material.defines, PHOTOS: photos.length };
   material.shadowSide = THREE.DoubleSide;
   material.customProgramCacheKey = () => kind;
   material.onBeforeCompile = (shader: Shader) => {
     shader.uniforms.seed = { value: seed };
+    shader.uniforms.photos = { value: photos };
     shader.uniforms.grain = { value: grain };
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec2 local; attribute float loose; varying vec2 vLocal; varying float vLoose;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = local; vLoose = loose;");
+      .replace("#include <common>", "#include <common>\nattribute vec2 local; attribute float loose; varying vec2 vLocal; varying float vLoose; varying vec2 vBoard;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = local; vLoose = loose; vBoard = position.xy;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec2 vLocal; varying float vLoose;\n${SCRAP}`)
+      .replace("#include <common>", `#include <common>\nvarying vec2 vLocal; varying float vLoose; varying vec2 vBoard;\n${SCRAP}`)
       .replace(
         "#include <map_fragment>",
         `#include <map_fragment>
@@ -93,7 +100,7 @@ const paperMaterial = (map: THREE.Texture, bumpMap: THREE.Texture, grain: THREE.
                 float paste = texture2D(grain, vLocal * vec2(0.4, 0.9) + seed * 0.3).a;
                 diffuseColor.rgb = mix(vec3(0.7, 0.67, 0.61), vec3(0.5, 0.475, 0.42), smoothstep(0.42, 0.62, paste)) - (1.0 - diffuseColor.rgb) * 0.05;
               }`
-            : `if (s < 0.0) discard;
+            : `if (s < 0.0 || onPhoto(vBoard)) discard;
               diffuseColor.rgb = mix(pulp, diffuseColor.rgb, smoothstep(0.012, 0.04, s));`
         }`,
       );
@@ -240,18 +247,18 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
     wall.receiveShadow = true;
     board.add(wall);
 
-    // Posters shrink on short screens, so none hang below the billboard.
-    const spread = Math.min(bw, bh * (narrow ? 0.64 : 1.84));
+    const places = layOut(posters, bw, bh);
+    const photos: THREE.Vector4[] = [];
     posters.forEach((poster, i) => {
-      const [px, py, pw] = narrow ? poster.narrow : poster.wide;
-      const width = pw * spread;
-      const height = (width * poster.canvas.height) / poster.canvas.width;
+      const place = places.get(poster.name);
+      if (!place) return;
       const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(width, height),
+        new THREE.PlaneGeometry(place.w, place.h),
         new THREE.MeshStandardMaterial({ map: posterMaps[i], bumpMap: creases, bumpScale: 3, roughness: 0.9 }),
       );
-      mesh.position.set((px - 0.5) * bw, cy + (0.5 - py) * bh, 0.3 + i * 0.09);
+      mesh.position.set(place.x - bw / 2, cy + bh / 2 - place.y, 0.3 + i * 0.045);
       mesh.rotation.z = poster.turn;
+      if (poster.photo) photos.push(new THREE.Vector4(mesh.position.x, mesh.position.y, place.w / 2 - 2, place.h / 2 - 2));
       mesh.receiveShadow = true;
       mesh.userData.href = poster.href;
       targets.push(mesh);
@@ -276,7 +283,7 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
         );
         const tone = 0.965 + seeded(i + 60) * 0.035;
         const make = (geometry: THREE.BufferGeometry, kind: "sheet" | "scrap") => {
-          const material = paperMaterial(map, creases, noise.texture, i + 1, kind);
+          const material = paperMaterial(map, creases, noise.texture, i + 1, kind, photos);
           material.color.setScalar(tone);
           const mesh = new THREE.Mesh(geometry, material);
           mesh.receiveShadow = true;
