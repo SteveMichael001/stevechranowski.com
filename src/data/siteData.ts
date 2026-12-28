@@ -69,7 +69,7 @@ export const projects: Project[] = [
     slug: "shindig",
     label: "Live events",
     images: [shindig001, shindig002, shindig003, shindigSunset, shindigIntentions],
-    excerpt: "Launched a house music events and entertainment brand in San Diego with best friend, Hussain",
+    excerpt: "A house music events brand I ran in San Diego with my best friend, Hussain. No longer active.",
     link: "https://www.instagram.com/shindigusa/",
     featured: true,
     tags: ["live events", "first LLC"]
