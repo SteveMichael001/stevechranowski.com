@@ -8,7 +8,9 @@ export interface BlogPost {
   category: string;
   excerpt: string;
   body_html: string;
+  author?: string;
   featured_image?: string;
+  image_caption?: string;
   reading_time: number;
   featured: boolean;
 }

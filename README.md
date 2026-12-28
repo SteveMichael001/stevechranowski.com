@@ -55,9 +55,9 @@ Each post is one Markdown file in **`src/content/posts/`**. Copy `_template.md`,
 - The counter is a flat picture (`counter.webp`) with live numbers drawn on top, up to 999. A longer count shows as a plain number.
 - To change how the counter looks, edit `blender/build.py`, then run `blender -b --factory-startup -P blender/build.py -- model` and `blender -b blender/counter.blend --factory-startup -P blender/blank.py`. Give `blender/out/blank.png` and the prompt in `blender/prompt.md` to an image editor, then run `python3 blender/photo.py` on the result.
 - `tags` become links to `/blog/tag/<tag>`.
-- Optional: `featured_image` (a file in `public/images/`, written as `/images/name.png`), `featured: true`, `reading_time` (worked out for you if left out), `draft: true` (keeps the post off the site).
+- Optional: `featured_image` (a file in `public/images/`, written as `/images/name.png`), `image_caption` (a line under that picture), `author` (shown as "By ..."), `featured: true`, `reading_time` (worked out for you if left out), `draft: true` (keeps the post off the site).
 
-The build stops with a message naming the file if a post is missing something.
+The build stops with a message naming the file if a post is missing something or uses a long dash.
 
 ### Adding Micro-Updates
 
@@ -117,7 +117,7 @@ Defined in `src/index.css` and `tailwind.config.ts`:
 
 **Colors:** warm off-white pages, a near-black homepage top, no accent color.
 
-**Homepage top:** the headline is a paper billboard that visitors tear off to find the posters under it. The posters are listed in `src/components/poster-wall/art.ts`.
+**Homepage top:** the headline is a paper billboard that visitors tear off, by wiping over it with a mouse or swiping on a phone, to find the posters under it. The posters are listed in `src/components/poster-wall/art.ts`.
 
 **Typography:** Newsreader for headlines and titles, IBM Plex Sans for reading text, IBM Plex Mono in small capitals for labels and dates. All free. One weight for headlines, no italics.
 
@@ -128,13 +128,9 @@ Defined in `src/index.css` and `tailwind.config.ts`:
 
 ## SEO & Metadata
 
-Edit meta tags in `index.html`:
+Page titles, descriptions and share pictures are in `src/data/meta.ts`. Blog posts use their own title, excerpt and picture.
 
-```html
-<title>Steve Chranowski: Doing things. Shamelessly sharing them.</title>
-<meta name="description" content="..." />
-<meta property="og:image" content="YOUR_IMAGE_URL" />
-```
+`npm run build` also saves every page as finished HTML (`plugins/prerender.ts`), because the crawlers behind ChatGPT and Claude don't run JavaScript. It writes `sitemap.xml` and `404.html` too, and stops if a post's words are missing from its page. A new page needs a route in `src/App.tsx` and an entry in `src/data/meta.ts`, or it will show as "not found".
 
 Each blog post automatically includes:
 - Reading time calculation
@@ -185,33 +181,6 @@ npm run build
 ```
 
 Output directory: `dist/`
-
----
-
-## File Structure
-
-```
-src/
-├── components/          # React components
-│   ├── Header.tsx
-│   ├── Hero.tsx
-│   ├── About.tsx
-│   ├── BlogIndex.tsx
-│   ├── Projects.tsx
-│   ├── ProjectCarousel.tsx
-│   ├── YouTubeFeed.tsx
-│   └── Footer.tsx
-├── content/posts/      # ← ADD POSTS HERE, one Markdown file each
-├── data/
-│   ├── posts.ts        # Loads the posts
-│   └── siteData.ts     # ← EDIT THIS for other content
-├── pages/
-│   ├── Index.tsx       # Main hub page
-│   ├── BlogPost.tsx    # Individual post template
-│   └── NotFound.tsx
-├── index.css           # Design system
-└── App.tsx             # Routes
-```
 
 ---
 

@@ -169,6 +169,13 @@ export class Sheet {
     this.held = [];
   }
 
+  /** Let go after a full pull. Whatever glue still holds gives way, so no sheet is left hanging. */
+  finish() {
+    this.held = [];
+    this.leaving = true;
+  }
+  private leaving = false;
+
   /** Loosen a corner, so it is clear the paper comes off. */
   loosenCorner(size: number) {
     const cx = this.home[COLS * 3];
@@ -213,6 +220,7 @@ export class Sheet {
     this.gone = false;
     this.asleep = true;
     this.corner = false;
+    this.leaving = false;
     this.geometry.getAttribute("loose").needsUpdate = true;
     this.publish();
   }
@@ -328,7 +336,7 @@ export class Sheet {
       const stuck = loose[a] ? b : a;
       if (d / rest[k] - 1 > glue[stuck] * weaker) this.free(stuck);
     }
-    if (share > 0.8 || (share > 0.6 && !this.isHeld)) {
+    if (this.leaving || share > 0.8 || (share > 0.6 && !this.isHeld)) {
       for (let i = 0; i < this.count; i++) if (Math.random() < 0.06) this.free(i);
     }
 

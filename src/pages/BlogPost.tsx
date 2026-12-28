@@ -40,12 +40,18 @@ const BlogPost = () => {
           <p className="label">{post.category}</p>
           <h1 className="page-title mt-6">{post.title}</h1>
           <p className="mx-auto mt-6 max-w-[48ch] text-muted-foreground">{post.excerpt}</p>
-          <p className="label mt-6">
+          {post.author && <p className="label mt-6">By {post.author}</p>}
+          <p className={post.author ? "label mt-2" : "label mt-6"}>
             <PostDate post={post} />, {post.reading_time} min read
           </p>
         </header>
         {post.featured_image && (
-          <img src={post.featured_image} alt="" className="mt-12 aspect-[16/10] w-full object-cover" />
+          <figure className="mt-12">
+            <img src={post.featured_image} alt="" className="aspect-[16/10] w-full object-cover" />
+            {post.image_caption && (
+              <figcaption className="mt-2 text-label text-muted-foreground">{post.image_caption}</figcaption>
+            )}
+          </figure>
         )}
         <div className="prose-reading mx-auto mt-12 max-w-[680px]" dangerouslySetInnerHTML={{ __html: post.body_html }} />
 

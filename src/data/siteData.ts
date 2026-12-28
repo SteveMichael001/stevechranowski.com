@@ -12,11 +12,13 @@ export const siteConfig = {
   site_tagline: "Doing things. Shamelessly sharing them.",
   hero_headline: "Doing things. Shamelessly sharing them.",
   hero_subhead: "Short notes, experiments, and an occasional musing by Steve Chranowski",
-  about_text: `I'm Steve - Playing the field, building things, trying to leave my mark. By day, I'm a shipping advisor. By night, I'm riffing with my business partner, staying active, and spending time with the wifey and pup. Designing a life I want to live, instead of going through the motions.
+  about_text: `I'm Steve. I do partnerships and ad sales at Inman. Outside of work, I build things with AI, work on ideas with my business partner, stay active, and spend time with the wifey and pup.
 
-Currently learning: OpenClaw, Agents
+I'm trying to build and learn something every day and post it here. I call them Daily Deposits. The first one is this homepage, which you can tear down.
 
-Based in San Diego. Always curious. Skeptical optimist. Extroverted Introvert.`,
+Currently learning: Claude Code, agents, and Python.
+
+Based in San Diego. Always curious. Skeptical optimist. Extroverted introvert.`,
 
   social_links: [
     { name: "LinkedIn", url: "https://www.linkedin.com/in/stevenchranowski/" },
