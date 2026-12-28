@@ -2,7 +2,7 @@ import { siteConfig } from "@/data/siteData";
 
 export const Footer = () => (
   <footer id="contact" className="shell mt-24 lg:mt-32">
-    <div className="flex flex-wrap items-end justify-between gap-6 border-t py-12">
+    <div className="flex flex-wrap items-baseline justify-between gap-6 border-t py-12">
       <p className="section-title">Let's build something.</p>
       <ul className="label flex flex-wrap gap-6 !text-foreground">
         {siteConfig.social_links.map(({ name, url }) => (

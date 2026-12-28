@@ -291,7 +291,7 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
     const narrow = w < 700;
     const side = narrow ? 16 : 32;
     const top = narrow ? 70 : 76;
-    const bottom = narrow ? 128 : 92;
+    const bottom = narrow ? 144 : 92;
     return { w, h, narrow, bw: w - side * 2, bh: h - top - bottom, cy: (bottom - top) / 2 };
   };
 
