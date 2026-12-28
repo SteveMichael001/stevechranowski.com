@@ -173,6 +173,21 @@
     @apply underline decoration-1 underline-offset-4 hover:decoration-2;
   }
 
+  /* A small page running inside a post. The still picture shows until it has loaded. */
+  .prose-reading .demo {
+    @apply relative left-1/2 my-12 -translate-x-1/2;
+    width: min(100vw, 1000px);
+  }
+
+  .prose-reading .demo iframe {
+    @apply block aspect-video w-full;
+    background: url("/airport-board/still.jpg") center / cover;
+  }
+
+  .prose-reading .demo figcaption {
+    @apply mt-2 px-6 text-label text-muted-foreground lg:px-0;
+  }
+
   .prose-reading blockquote {
     @apply pl-6 text-muted-foreground;
   }
