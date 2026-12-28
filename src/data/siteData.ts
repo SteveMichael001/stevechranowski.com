@@ -12,11 +12,11 @@ export const siteConfig = {
   site_tagline: "Doing things. Shamelessly sharing them.",
   hero_headline: "Doing things. Shamelessly sharing them.",
   hero_subhead: "Short notes, experiments, and an occasional musing by Steve Chranowski",
-  about_text: `I'm Steve. Building things, putting them out there, trying to leave my mark. By day, I do partnerships at Inman. By night, I'm building with AI, riffing with my business partner, staying active, and spending time with the wifey and pup. Designing a life I want to live, instead of going through the motions.
+  about_text: `I'm Steve. I do partnerships and ad sales at Inman. Outside of work, I build things with AI, work on ideas with my business partner, stay active, and spend time with the wifey and pup.
 
-Lately I'm trying to build and learn something every day, then share it here. I call them Daily Deposits. The first one is this homepage, which you can tear down.
+I'm trying to build and learn something every day and post it here. I call them Daily Deposits. The first one is this homepage, which you can tear down.
 
-Currently learning: Claude Code, agents, and enough Python to follow what they're doing.
+Currently learning: Claude Code, agents, and Python.
 
 Based in San Diego. Always curious. Skeptical optimist. Extroverted introvert.`,
 
