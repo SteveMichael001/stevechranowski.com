@@ -56,6 +56,7 @@ Each post is one Markdown file in **`src/content/posts/`**. Copy `_template.md`,
 - To change how the counter looks, edit `blender/build.py`, then run `blender -b --factory-startup -P blender/build.py -- model` and `blender -b blender/counter.blend --factory-startup -P blender/blank.py`. Give `blender/out/blank.png` and the prompt in `blender/prompt.md` to an image editor, then run `python3 blender/photo.py` on the result.
 - `tags` become links to `/blog/tag/<tag>`.
 - Optional: `featured_image` (a file in `public/images/`, written as `/images/name.png`), `image_caption` (a line under that picture), `author` (shown as "By ..."), `featured: true`, `reading_time` (worked out for you if left out), `draft: true` (keeps the post off the site).
+- The Daily Deposits lists show `featured_image` beside each title, at 3:2. Add a copy 1000 pixels wide named `name-small.webp` next to it so the lists load fast. Without one, they use the full picture.
 - To run a small page inside a post, put it in its own folder in `public/` and add `<figure class="demo"><iframe src="/folder/" title="..." loading="lazy"></iframe></figure>` to the post. `public/airport-board/` is an example: `?embed` hides everything but the board, which stops moving when it is scrolled out of view.
 
 The build stops with a message naming the file if a post is missing something or uses a long dash.

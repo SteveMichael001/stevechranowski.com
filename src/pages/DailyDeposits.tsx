@@ -13,7 +13,7 @@ const DailyDeposits = () => (
       <DepositTicker count={dailyPosts.length} />
     </div>
     {dailyPosts.length > 0 ? (
-      <PostList posts={dailyPosts} />
+      <PostList posts={dailyPosts} pictures />
     ) : (
       <p className="border-t pt-6">{DAILY_EMPTY}</p>
     )}

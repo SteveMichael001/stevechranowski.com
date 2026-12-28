@@ -5,11 +5,18 @@ import type { Plugin } from "vite";
 import { parse as parseYaml } from "yaml";
 
 const POSTS_DIR = path.resolve(__dirname, "../src/content/posts");
+const PUBLIC_DIR = path.resolve(__dirname, "../public");
 const MODULE_ID = "virtual:posts";
 const RESOLVED_ID = "\0" + MODULE_ID;
 const WORDS_PER_MINUTE = 200;
 
 const isPostFile = (name: string) => name.endsWith(".md") && !name.startsWith("_");
+
+/** The smaller copy of a post's picture (name-small.webp) if there is one, or the picture itself. */
+const listImage = (image?: string) => {
+  const small = image?.replace(/\.\w+$/, "-small.webp");
+  return small && fs.existsSync(path.join(PUBLIC_DIR, small)) ? small : image;
+};
 
 const readPost = (file: string) => {
   const fail = (reason: string): never => {
@@ -51,6 +58,7 @@ const readPost = (file: string) => {
     body_html,
     author: meta.author,
     featured_image: meta.featured_image,
+    list_image: listImage(meta.featured_image),
     image_caption: meta.image_caption,
     reading_time: meta.reading_time ?? Math.max(1, Math.ceil(words / WORDS_PER_MINUTE)),
     featured: meta.featured === true,
