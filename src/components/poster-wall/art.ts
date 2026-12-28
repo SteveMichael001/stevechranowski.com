@@ -17,11 +17,11 @@ export const INK = "#14120f";
 
 const TAN = "#dccfb4";
 
-const FONT = '"Geist Variable", system-ui, sans-serif';
-const type = (size: number, weight = 650) => `${weight} ${size}px ${FONT}`;
+const type = (size: number) => `400 ${size}px "Newsreader Variable", Georgia, serif`;
+const typewriter = (size: number) => `400 ${size}px "IBM Plex Mono", monospace`;
 
 /** A font that fails to load isn't worth losing the wall over. */
-export const loadType = () => document.fonts.load(type(100), "Doing things.").catch(() => []);
+export const loadType = () => Promise.all([document.fonts.load(type(100), "Doing things."), document.fonts.load(typewriter(38), "FedEx")]).catch(() => []);
 
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -67,7 +67,7 @@ const setLines = (
   ctx.textBaseline = "alphabetic";
   const set = lines.map((text) => {
     ctx.font = type(100);
-    ctx.letterSpacing = "-5px";
+    ctx.letterSpacing = "-3.5px";
     const m = ctx.measureText(text);
     const scale = box.w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
     return { text, scale, left: m.actualBoundingBoxLeft, up: m.actualBoundingBoxAscent, down: m.actualBoundingBoxDescent };
@@ -80,7 +80,7 @@ const setLines = (
   for (const line of set) {
     const size = 100 * line.scale * fit;
     ctx.font = type(size);
-    ctx.letterSpacing = `${-size * 0.05}px`;
+    ctx.letterSpacing = `${-size * 0.035}px`;
     y += (line.up * size) / 100;
     ctx.fillText(line.text, box.x + (line.left * size) / 100, y);
     y += (line.down * size) / 100 + gap;
@@ -131,7 +131,7 @@ const drawProduct = async (src: string, title: string) => {
   ctx.fillStyle = BLACK;
   ctx.textBaseline = "alphabetic";
   ctx.font = type(250);
-  ctx.letterSpacing = "-14px";
+  ctx.letterSpacing = "-8px";
   ctx.fillText(title, 28, 855);
   return canvas;
 };
@@ -143,7 +143,7 @@ const drawWords = async (lines: string[], paper: string, ink: string, foot: stri
   ctx.fillStyle = ink;
   setLines(ctx, lines, { x: 45, y: 45, w: 660, h: foot ? 780 : 910 });
   if (foot) {
-    ctx.font = type(38, 500);
+    ctx.font = typewriter(38);
     ctx.fillText(foot, 45, 950);
   }
   wearInk(ctx, 1200, paper);

@@ -29,7 +29,7 @@
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 36 14% 82%;
+    --border: 36 12% 72%;
     --input: 36 14% 82%;
     --ring: 33 13% 14%;
 
@@ -40,26 +40,23 @@
 
     --radius: 0.5rem;
 
-    --text-body: 18px;
-    --line-body: 28px;
-    --text-title: 22px;
-    --line-title: 28px;
-    --text-section: 32px;
-    --line-section: 36px;
-    --text-page: 40px;
-    --line-page: 44px;
+    --text-body: 17px;
+    --line-body: 26px;
+    --text-title: 26px;
+    --line-title: 30px;
+    --text-section: 40px;
+    --line-section: 44px;
+    --text-page: clamp(52px, 7vw, 104px);
   }
 
   @media (min-width: 1024px) {
     :root {
-      --text-body: 20px;
-      --line-body: 32px;
-      --text-title: 28px;
-      --line-title: 36px;
-      --text-section: 44px;
-      --line-section: 48px;
-      --text-page: 60px;
-      --line-page: 64px;
+      --text-body: 18px;
+      --line-body: 28px;
+      --text-title: 30px;
+      --line-title: 34px;
+      --text-section: 52px;
+      --line-section: 56px;
     }
   }
 
@@ -68,8 +65,7 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased text-body;
-    font-family: 'Geist Variable', system-ui, sans-serif;
+    @apply bg-background text-foreground antialiased font-sans text-body tracking-[-0.01em];
   }
 
   :focus-visible {
@@ -80,11 +76,11 @@
 
 /*
  * Spacing uses five steps:
- *   8px   a title and its text, or text and its date
+ *   8px   a label and its title, or a title and its text
  *   16px  a section heading and its intro
  *   24px  a picture and its title, and the space inside a row
  *   48px  an intro and the content under it, and one item and the next
- *   96px  one section and the next (144px on computers)
+ *   96px  one section and the next (128px on computers)
  */
 @layer components {
   /* Page width and side margins. */
@@ -93,11 +89,11 @@
   }
 
   .section {
-    @apply pt-24 lg:pt-36;
+    @apply pt-24 lg:pt-32;
   }
 
   .section-title {
-    @apply text-section tracking-[-0.02em];
+    @apply font-serif text-section tracking-[-0.025em];
   }
 
   .section-intro {
@@ -110,20 +106,25 @@
   }
 
   .page-title {
-    @apply text-page tracking-[-0.02em];
+    @apply font-serif text-page tracking-[-0.045em];
     text-wrap: balance;
   }
 
   .item-title {
-    @apply text-title tracking-[-0.02em] underline-offset-4;
+    @apply font-serif text-title tracking-[-0.025em] underline-offset-4;
+  }
+
+  /* Typewriter capitals: the kind of post or project, dates and menus. */
+  .label {
+    @apply font-mono text-label uppercase tracking-[0.02em] text-muted-foreground;
   }
 
   :is(.section-title, .page-title, .item-title, h1, h2, h3) {
-    @apply font-medium;
+    @apply font-normal;
   }
 
   .button {
-    @apply inline-flex h-12 items-center rounded-lg px-6 text-small font-medium transition-opacity hover:opacity-85;
+    @apply inline-flex h-12 items-center rounded-[3px] px-6 text-small font-medium transition-opacity hover:opacity-85;
   }
 
   .hero {
@@ -150,12 +151,22 @@
   }
 
   .prose-reading :is(h1, h2, h3) {
-    @apply text-title tracking-[-0.02em];
-    margin-top: 2em;
+    @apply font-serif text-title tracking-[-0.025em];
+    margin-top: 1.5em;
   }
 
   .prose-reading > :first-child {
     margin-top: 0;
+  }
+
+  /* A large first letter, as in a printed magazine. */
+  .prose-reading > p:first-of-type::first-letter {
+    @apply font-serif;
+    float: left;
+    margin-right: 0.08em;
+    font-size: calc(var(--line-body) * 3.6);
+    line-height: 0.58;
+    padding-top: 0.245em;
   }
 
   .prose-reading a {
@@ -171,7 +182,7 @@
   }
 
   .prose-reading pre {
-    @apply bg-muted rounded-lg p-4 overflow-x-auto;
+    @apply bg-muted p-4 overflow-x-auto;
   }
 
   .prose-reading :is(ul, ol) {

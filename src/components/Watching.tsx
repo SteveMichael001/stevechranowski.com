@@ -52,10 +52,17 @@ export const Watching = () => {
 
   return (
     <section id="watching" className="section">
-      <h2 className="section-title">Now watching</h2>
-      <p className="section-intro">Cool content I've been watching on YouTube.</p>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h2 className="section-title">Now watching</h2>
+          <p className="section-intro">Cool content I've been watching on YouTube.</p>
+        </div>
+        <a href={PLAYLIST_URL} target="_blank" rel="noopener noreferrer" className="button bg-foreground text-background">
+          View the playlist
+        </a>
+      </div>
       {videos.length > 0 && (
-        <ul className="columns mt-12 md:grid-cols-3">
+        <ul className="columns mt-6 border-t pt-6 md:grid-cols-3">
           {videos.map(({ id, snippet }) => (
             <li key={id}>
               <a
@@ -68,7 +75,7 @@ export const Watching = () => {
                   src={(snippet.thumbnails?.high ?? snippet.thumbnails?.medium)?.url}
                   alt=""
                   loading="lazy"
-                  className="aspect-video w-full rounded-xl bg-muted object-cover"
+                  className="aspect-video w-full bg-muted object-cover"
                 />
                 <h3 className="mt-6 underline-offset-4 group-hover:underline">{snippet.title}</h3>
               </a>
@@ -76,14 +83,6 @@ export const Watching = () => {
           ))}
         </ul>
       )}
-      <a
-        href={PLAYLIST_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="button mt-12 bg-foreground text-background"
-      >
-        View the playlist
-      </a>
     </section>
   );
 };

@@ -54,7 +54,7 @@ export const Hero = () => {
       <Nav className="pointer-events-none relative !px-4 md:!px-8 [&_a]:pointer-events-auto" />
       <h1
         className={cn(
-          "shell my-auto text-[clamp(44px,7.7vw,98px)] leading-[0.98] tracking-[-0.04em]",
+          "shell my-auto font-serif text-[clamp(44px,7.7vw,98px)] leading-[0.98] tracking-[-0.04em]",
           ready && "sr-only",
         )}
       >

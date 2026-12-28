@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
-import { format } from "date-fns";
 import { toast } from "sonner";
 import { Page } from "@/components/Page";
+import { PostDate } from "@/components/PostList";
 import { blogPosts, DAILY_CATEGORY, DAILY_PATH, tagPath } from "@/data/posts";
 
 const BlogPost = () => {
@@ -35,18 +35,21 @@ const BlogPost = () => {
 
   return (
     <Page>
-      <article className="mx-auto max-w-[720px]">
-        <p className="text-small text-muted-foreground">
-          {post.category}, <time dateTime={post.date.slice(0, 10)}>{format(new Date(post.date), "MMM d, yyyy")}</time>,{" "}
-          {post.reading_time} min read
-        </p>
-        <h1 className="page-title mt-4">{post.title}</h1>
+      <article>
+        <header className="mx-auto max-w-[1000px] text-center">
+          <p className="label">{post.category}</p>
+          <h1 className="page-title mt-6">{post.title}</h1>
+          <p className="mx-auto mt-6 max-w-[48ch] text-muted-foreground">{post.excerpt}</p>
+          <p className="label mt-6">
+            <PostDate post={post} />, {post.reading_time} min read
+          </p>
+        </header>
         {post.featured_image && (
-          <img src={post.featured_image} alt="" className="mt-12 aspect-[16/10] w-full rounded-xl object-cover" />
+          <img src={post.featured_image} alt="" className="mt-12 aspect-[16/10] w-full object-cover" />
         )}
-        <div className="prose-reading mt-12" dangerouslySetInnerHTML={{ __html: post.body_html }} />
+        <div className="prose-reading mx-auto mt-12 max-w-[680px]" dangerouslySetInnerHTML={{ __html: post.body_html }} />
 
-        <footer className="mt-12 flex flex-wrap justify-between gap-x-12 gap-y-4 border-t pt-6">
+        <footer className="mx-auto mt-12 max-w-[680px] flex flex-wrap justify-between gap-x-12 gap-y-4 border-t pt-6">
           <p className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to={isDaily ? DAILY_PATH : "/#writing"} className="link">
               {isDaily ? "More Daily Deposits" : "More writing"}
@@ -56,7 +59,7 @@ const BlogPost = () => {
             </button>
           </p>
           {post.tags.length > 0 && (
-            <ul className="flex flex-wrap gap-x-4 gap-y-2 text-muted-foreground">
+            <ul className="flex flex-wrap gap-x-4 gap-y-2 label">
               {post.tags.map((tag) => (
                 <li key={tag}>
                   <Link to={tagPath(tag)} className="underline-offset-4 hover:underline">
