@@ -229,6 +229,8 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
   const asked = performance.now();
   const [creaseImage] = await Promise.all([loadCreases(), loadType()]);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  // Checking for errors makes the browser wait for every shader.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement;
