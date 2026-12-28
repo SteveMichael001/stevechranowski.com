@@ -7,6 +7,7 @@ const FAMILY = '"Newsreader Variable", Georgia, serif';
 
 /** A factory counter showing how many Daily Deposits are published. */
 export const DepositTicker = ({ count, className }: { count: number; className?: string }) => {
+  const image = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -18,6 +19,13 @@ export const DepositTicker = ({ count, className }: { count: number; className?:
     "transition-opacity duration-500 motion-reduce:transition-none",
     !(loaded && drawn) && "opacity-0",
   );
+
+  // Pages arrive as finished HTML, so the picture can load or fail before onLoad and onError are attached.
+  useEffect(() => {
+    if (!image.current?.complete) return;
+    if (image.current.naturalWidth) setLoaded(true);
+    else setFailed(true);
+  }, []);
 
   useEffect(() => {
     const element = canvas.current;
@@ -68,6 +76,7 @@ export const DepositTicker = ({ count, className }: { count: number; className?:
           {/* The paper in the picture is white, so multiply lets the page color through.
               Fading a parent instead would switch the blending off and show the white. */}
           <img
+            ref={image}
             src={picture}
             alt=""
             width={1600}
