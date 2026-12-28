@@ -116,7 +116,7 @@ Defined in `src/index.css` and `tailwind.config.ts`:
 
 **Colors:** warm off-white pages, a near-black homepage top, no accent color.
 
-**Homepage top:** the headline is a paper billboard that visitors tear off to find the posters under it. The posters are listed in `src/components/poster-wall/art.ts`.
+**Homepage top:** the headline is a paper billboard that visitors tear off, by wiping over it with a mouse or swiping on a phone, to find the posters under it. The posters are listed in `src/components/poster-wall/art.ts`.
 
 **Typography:** Newsreader for headlines and titles, IBM Plex Sans for reading text, IBM Plex Mono in small capitals for labels and dates. All free. One weight for headlines, no italics.
 

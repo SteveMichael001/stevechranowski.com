@@ -445,7 +445,7 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
       auto = auto.filter(({ sheet, from, to, start, time }) => {
         const t = (now - start) / time;
         if (t >= 1) {
-          sheet.letGo();
+          sheet.finish();
           return false;
         }
         const e = t * t * (3 - 2 * t);
@@ -538,15 +538,8 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
   let moved = false;
   let trail: { x: number; y: number; t: number }[] = [];
 
-  /** The rest of the sheet follows the swipe, so one good swipe takes it all the way off. */
-  const rip = () => {
-    if (!held) return;
-    const { sheet, at } = held;
-    held = null;
-    if (sheet.isOff) return sheet.letGo();
-    const [first, end] = [trail[0], trail[trail.length - 1]];
-    const dx = end.x - first.x;
-    const dy = end.y - first.y;
+  /** Throws a sheet the way the pointer was going, and down. */
+  const fling = (sheet: Sheet, at: Spot, dx: number, dy: number, time: number) => {
     const length = Math.hypot(dx, dy) || 1;
     const far = Math.max(sheet.w, sheet.h) * 1.5;
     auto.push({
@@ -554,8 +547,39 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
       from: at,
       to: { x: at.x + (dx / length) * far, y: at.y + (dy / length) * far - sheet.h * 0.35, z: 190 },
       start: performance.now(),
-      time: 460,
+      time,
     });
+  };
+
+  let wiped: { x: number; y: number; sheet?: Sheet; far: number } | null = null;
+  /** A mouse needs no click: wiping over a sheet tears it. A small nudge doesn't. */
+  const wipe = (x: number, y: number) => {
+    const from = wiped ?? { x, y, far: 0 };
+    const dx = x - from.x;
+    const dy = y - from.y;
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 24));
+    let { sheet, far } = from;
+    // A quick mouse skips far between two events, so look along the way too.
+    for (let i = 1; i <= steps; i++) {
+      const at = { x: from.x + (dx * i) / steps, y: from.y + (dy * i) / steps };
+      const under = sheets.find((item) => item.sheet.covers(at.x, at.y) && !item.sheet.isOff)?.sheet;
+      far = under === sheet ? far + Math.hypot(dx, dy) / steps : 0;
+      sheet = under;
+      if (!under || far < Math.min(under.w, under.h) * 0.22 || auto.some((pull) => pull.sheet === under)) continue;
+      if (hooks.calm) tear(under);
+      else fling(under, { ...under.grab(at.x - dx, at.y - dy), z: 30 }, dx, dy, 560);
+    }
+    wiped = { x, y, sheet, far };
+  };
+
+  /** The rest of the sheet follows the swipe, so one good swipe takes it all the way off. */
+  const rip = () => {
+    if (!held) return;
+    const { sheet, at } = held;
+    held = null;
+    if (sheet.isOff) return sheet.finish();
+    const [first, end] = [trail[0], trail[trail.length - 1]];
+    fling(sheet, at, end.x - first.x, end.y - first.y, 460);
   };
 
   const take = (sheet: Sheet, x: number, y: number) => {
@@ -570,12 +594,18 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
     const { x, y } = aim(event);
     moved = false;
     trail = [{ x, y, t: event.timeStamp }];
-    press = { id: event.pointerId, x: event.clientX, y: event.clientY, href: find(x, y).href };
+    // While a sheet is still falling, a click is meant for the paper and not for the poster under it.
+    const falling = sheets.some(({ sheet }) => sheet.covers(x, y));
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY, href: falling ? undefined : find(x, y).href };
     wake();
   };
   const onMove = (event: PointerEvent) => {
     const { x, y, nx, ny } = aim(event);
-    if (event.pointerType === "mouse") leanTo = { x: nx, y: ny };
+    if (event.pointerType === "mouse") {
+      leanTo = { x: nx, y: ny };
+      if (press || pasteStart >= 0) wiped = null;
+      else wipe(x, y);
+    }
     const { sheet, href } = find(x, y);
     if (!press) canvas.style.cursor = sheet ? "grab" : href ? "pointer" : "default";
     if (press?.id === event.pointerId) {
@@ -630,6 +660,7 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
   };
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerleave", () => (wiped = null));
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
 
