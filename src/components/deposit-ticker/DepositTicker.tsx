@@ -24,14 +24,16 @@ export const DepositTicker = ({ count, className }: { count: number; className?:
         try {
           const { createTickerScene } = await import("./scene");
           if (cancelled) return;
-          scene = createTickerScene(element, [...digits].map(Number), { still });
+          const created = await createTickerScene(element, [...digits].map(Number), { still });
+          if (cancelled) return created.dispose();
+          scene = created;
           setStatus("ready");
           if (!still) start.observe(element);
         } catch {
           if (!cancelled) setStatus("failed");
         }
       },
-      { rootMargin: "400px" },
+      { rootMargin: "150px" },
     );
     const start = new IntersectionObserver(
       ([entry]) => {
@@ -65,7 +67,7 @@ export const DepositTicker = ({ count, className }: { count: number; className?:
         <canvas
           ref={canvas}
           className={cn(
-            "h-full w-full transition-opacity duration-500 motion-reduce:transition-none",
+            "h-full w-full [mask-composite:intersect] [mask-image:linear-gradient(#000_88%,transparent),linear-gradient(90deg,#000_92%,transparent)] transition-opacity duration-500 motion-reduce:transition-none",
             status === "loading" && "opacity-0",
           )}
         />

@@ -1,54 +1,53 @@
 import {
+  BackSide,
+  BoxGeometry,
+  BufferGeometry,
   Color,
-  CylinderGeometry,
-  DataTexture,
   DirectionalLight,
-  ExtrudeGeometry,
+  DoubleSide,
   Group,
-  LinearFilter,
-  LinearMipmapLinearFilter,
+  Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   NeutralToneMapping,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
   Raycaster,
-  RepeatWrapping,
   Scene,
-  ShaderMaterial,
-  Shape,
-  ShapePath,
   Vector2,
   VSMShadowMap,
   WebGLRenderer,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { CAP_HEIGHT, DIGIT_PATHS } from "./digits";
+import { loadModel } from "./model";
 
 const FACES = 10;
 const STEP = (Math.PI * 2) / FACES;
-/** Distance from the axle to the middle of a face. */
-const APOTHEM = 1;
-const FACE_HEIGHT = 2 * APOTHEM * Math.tan(STEP / 2);
-const WHEEL_WIDTH = 0.66;
-const WHEEL_GAP = 0.05;
-const BEVEL = 0.018;
-const DIGIT_HEIGHT = 0.46;
-const DIGIT_DEPTH = 0.034;
 
-const WHEEL_COLOR = "#161513";
-const DIGIT_COLOR = "#0f0e0d";
-const LIT_COLOR = "#f0ece4";
-const AXLE_COLOR = "#8d877d";
+/** Sizes of the Blender model, in drum radii. */
+const PITCH = 0.75;
+const MODEL_WHEELS = 3;
+const WINDOW_HALF_HEIGHT = 0.6;
+const HOUSING_WIDTH = 3.21;
+const HOUSING_HEIGHT = 2.16;
+const KNOB_LENGTH = 0.49;
+const KNOB_DEPTH = 0.36;
+const PAGE_DEPTH = -0.8;
+
+const PAINT_COLOR = "#121211";
+const STEEL_COLOR = "#bdbbb7";
+const DIGIT_COLOR = "#4b4946";
+const LIT_COLOR = "#ece8e0";
+const SHADOW_COLOR = "#1c1610";
 
 const STIFFNESS = 70;
 const DAMPING = 13;
 /** Faces per second, so long rolls run steadily and then brake. */
 const MAX_SPEED = 13;
-const MAX_LEAN = 0.16;
+const MAX_LEAN = 0.14;
 /** Turned a little at rest, so the depth shows before anyone touches it. */
-const REST_LEAN = new Vector2(-0.2, 0.09);
+const REST_LEAN = new Vector2(-0.22, 0.13);
 
 interface Wheel {
   group: Group;
@@ -64,108 +63,84 @@ export interface TickerScene {
   dispose: () => void;
 }
 
-const digitGeometry = (path: string) => {
-  const outline = new ShapePath();
-  for (const [, command, args] of path.matchAll(/([MLHVQZ])([^MLHVQZ]*)/g)) {
-    const n = (args.match(/-?\d+/g) ?? []).map(Number);
-    const end = outline.currentPath?.currentPoint;
-    if (command === "M") outline.moveTo(n[0], n[1]);
-    if (command === "H") outline.lineTo(n[0], end.y);
-    if (command === "V") outline.lineTo(end.x, n[0]);
-    for (let i = 0; command === "L" && i < n.length; i += 2) outline.lineTo(n[i], n[i + 1]);
-    for (let i = 0; command === "Q" && i < n.length; i += 4) {
-      outline.quadraticCurveTo(n[i], n[i + 1], n[i + 2], n[i + 3]);
-    }
+/** A cream studio with softboxes. Dark metal only looks like metal when it has something bright to reflect. */
+const studio = () => {
+  const scene = new Scene();
+  const add = (geometry: BufferGeometry, color: string, strength: number, position: [number, number, number]) => {
+    const material = new MeshBasicMaterial({ color: new Color(color).multiplyScalar(strength), side: DoubleSide });
+    const mesh = new Mesh(geometry, material);
+    mesh.position.set(...position);
+    mesh.lookAt(0, 0, 0);
+    scene.add(mesh);
+  };
+  add(new BoxGeometry(24, 24, 24), "#f1ede6", 0.34, [0, 0, 0]);
+  add(new PlaneGeometry(5, 5), "#fffbf5", 15, [-4.6, 6, 5.4]);
+  add(new PlaneGeometry(1.6, 8), "#fffbf5", 9, [8, 1, 4.6]);
+  add(new PlaneGeometry(9, 1.6), "#fffbf5", 5, [0, -7, 3.4]);
+  return scene;
+};
+
+const disposeAll = (scene: Scene) =>
+  scene.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    object.geometry.dispose();
+    object.material.dispose();
+  });
+
+/** Black paint where the baked wear map is dark, bare steel where it is bright. */
+const wornPaint = (material: MeshStandardMaterial) => {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.steel = { value: new Color(STEEL_COLOR) };
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "uniform vec3 steel;\nvoid main() {")
+      .replace(
+        "#include <metalnessmap_fragment>",
+        "#include <metalnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, steel, metalnessFactor);",
+      );
+  };
+};
+
+/** Darkens the drums toward the top and bottom of the window, where the housing blocks the light. */
+const recessed = (material: MeshStandardMaterial, toCounter: { value: Matrix4 }) => {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    shader.uniforms.toCounter = toCounter;
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", "uniform mat4 toCounter;\nvarying float windowY;\nvoid main() {")
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nwindowY = (toCounter * modelMatrix * vec4(position, 1.0)).y;",
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "varying float windowY;\nvoid main() {")
+      .replace(
+        "#include <opaque_fragment>",
+        `outgoingLight *= (1.0 - 0.8 * smoothstep(0.24, ${WINDOW_HALF_HEIGHT.toFixed(2)}, windowY))
+          * (1.0 - 0.65 * smoothstep(0.3, 0.64, -windowY));
+        #include <opaque_fragment>`,
+      );
+  };
+};
+
+/** Makes the three-wheel housing longer or shorter by moving its two ends apart. */
+const stretch = (geometry: BufferGeometry, extra: number) => {
+  const position = geometry.getAttribute("position");
+  for (let i = 0; extra && i < position.count; i++) {
+    position.setX(i, position.getX(i) + (Math.sign(position.getX(i)) * extra) / 2);
   }
-
-  const scale = DIGIT_HEIGHT / CAP_HEIGHT;
-  const geometry = new ExtrudeGeometry(outline.toShapes(), {
-    depth: DIGIT_DEPTH / scale,
-    curveSegments: 10,
-    bevelThickness: 9,
-    bevelSize: 7,
-    bevelOffset: -7,
-    bevelSegments: 2,
-  });
-  geometry.computeBoundingBox();
-  const { min, max } = geometry.boundingBox;
-  geometry.translate(-(min.x + max.x) / 2, -CAP_HEIGHT / 2, 0);
-  return geometry.scale(scale, scale, scale);
+  return geometry;
 };
-
-/** A ten-sided prism lying on its side, with one face pointing at the reader. */
-const wheelGeometry = () => {
-  const radius = (APOTHEM - BEVEL) / Math.cos(STEP / 2);
-  const points = Array.from({ length: FACES }, (_, i) => {
-    const angle = (i + 0.5) * STEP;
-    return new Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius);
-  });
-  // Cut each corner a little, so the long edges catch light too.
-  const cut = 0.03;
-  const corners = points.flatMap((point, i) => [
-    point.clone().lerp(points[(i + FACES - 1) % FACES], cut),
-    point.clone().lerp(points[(i + 1) % FACES], cut),
-  ]);
-  return new ExtrudeGeometry(new Shape(corners), {
-    depth: WHEEL_WIDTH - 2 * BEVEL,
-    bevelThickness: BEVEL,
-    bevelSize: BEVEL,
-    bevelSegments: 3,
-  })
-    .translate(0, 0, -(WHEEL_WIDTH - 2 * BEVEL) / 2)
-    .rotateY(Math.PI / 2);
-};
-
-/** Fine random grain, so the faces look cast and not like flat plastic. */
-const grainTexture = () => {
-  const size = 256;
-  const data = new Uint8Array(size * size * 4);
-  for (let i = 0; i < data.length; i += 4) data.fill(150 + Math.random() * 105, i, i + 4);
-  const texture = new DataTexture(data, size, size);
-  texture.wrapS = texture.wrapT = RepeatWrapping;
-  texture.repeat.set(1.6, 1.6);
-  texture.generateMipmaps = true;
-  texture.minFilter = LinearMipmapLinearFilter;
-  texture.magFilter = LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
-};
-
-/** The counter's shadow on the page: tight where it is close, wide and faint further out. */
-const shadowMaterial = (width: number) =>
-  new ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms: { halfWidth: { value: width / 2 } },
-    vertexShader: `
-      varying vec2 p;
-      void main() {
-        p = position.xy;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: `
-      uniform float halfWidth;
-      varying vec2 p;
-      float box(vec2 q, vec2 size, float softness) {
-        vec2 d = abs(q) - size;
-        float distance = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
-        float edge = clamp(0.5 - distance / (2.0 * softness), 0.0, 1.0);
-        return edge * edge * (3.0 - 2.0 * edge);
-      }
-      void main() {
-        float near = box(p - vec2(0.1, -0.16), vec2(halfWidth - 0.1, 0.84), 0.3);
-        float far = box(p - vec2(0.24, -0.34), vec2(halfWidth - 0.3, 0.6), 0.75);
-        gl_FragColor = vec4(0.13, 0.1, 0.07, near * 0.34 + far * 0.42);
-      }`,
-  });
 
 const smoothstep = (x: number) => x * x * (3 - 2 * x);
 
-export const createTickerScene = (
+export const createTickerScene = async (
   canvas: HTMLCanvasElement,
   digits: number[],
   { still }: { still: boolean },
-): TickerScene => {
+): Promise<TickerScene> => {
+  const { geometry, textures } = await loadModel();
+
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -173,76 +148,112 @@ export const createTickerScene = (
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, 0.03);
+  const room = studio();
+  const environment = pmrem.fromScene(room, 0.02);
   scene.environment = environment.texture;
-  scene.environmentIntensity = 0.6;
-  room.dispose();
+  disposeAll(room);
   pmrem.dispose();
 
-  const camera = new PerspectiveCamera(24, 1, 0.1, 30);
+  const camera = new PerspectiveCamera(24, 1, 0.1, 40);
 
-  const key = new DirectionalLight("#fff9f0", 3);
-  key.position.set(-3.4, 4.4, 4.2);
+  const key = new DirectionalLight("#fffbf5", 2.6);
+  key.position.set(-3.6, 4.6, 5.2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 4;
-  key.shadow.blurSamples = 12;
-  key.shadow.bias = -0.0006;
-  Object.assign(key.shadow.camera, { left: -2.4, right: 2.4, top: 1.8, bottom: -1.8, near: 1, far: 14 });
+  key.shadow.radius = 5;
+  key.shadow.blurSamples = 14;
+  key.shadow.bias = -0.0008;
   scene.add(key);
-  // Skims the lower faces, so the next number up is just visible.
-  const rim = new DirectionalLight("#fff9f0", 2.4);
-  rim.position.set(3.5, -4, 2.2);
-  scene.add(rim);
 
   const counter = new Group();
   scene.add(counter);
+  const toCounter = { value: new Matrix4() };
 
-  const wheelShape = wheelGeometry();
-  const digitShapes = DIGIT_PATHS.map(digitGeometry);
-  const grain = grainTexture();
-  const wheelMaterial = new MeshStandardMaterial({
-    color: WHEEL_COLOR,
-    roughness: 0.62,
-    roughnessMap: grain,
-    bumpMap: grain,
-    bumpScale: 0.35,
+  const extra = (digits.length - MODEL_WHEELS) * PITCH;
+  const housingWidth = HOUSING_WIDTH + extra;
+  Object.assign(key.shadow.camera, {
+    left: -housingWidth / 2 - 0.6,
+    right: housingWidth / 2 + 0.8,
+    top: 1.8,
+    bottom: -1.8,
+    near: 1,
+    far: 14,
   });
-  const pitch = WHEEL_WIDTH + WHEEL_GAP;
-  const totalWidth = digits.length * pitch - WHEEL_GAP;
+
+  const housingMaterial = new MeshStandardMaterial({
+    color: PAINT_COLOR,
+    metalness: 1,
+    roughness: 1,
+    aoMap: textures.housingSurface,
+    metalnessMap: textures.housingSurface,
+    roughnessMap: textures.housingSurface,
+    normalMap: textures.housingNormal,
+    normalScale: new Vector2(1.35, 1.35),
+  });
+  wornPaint(housingMaterial);
+  const drumMaterial = new MeshStandardMaterial({
+    color: PAINT_COLOR,
+    metalness: 1,
+    roughness: 1,
+    metalnessMap: textures.drumSurface,
+    roughnessMap: textures.drumSurface,
+    normalMap: textures.drumNormal,
+  });
+  wornPaint(drumMaterial);
+  recessed(drumMaterial, toCounter);
+  const steelMaterial = new MeshStandardMaterial({ color: STEEL_COLOR, metalness: 1, roughness: 0.3 });
+
+  const solid = (shape: BufferGeometry, material: MeshStandardMaterial) => {
+    const mesh = new Mesh(shape, material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    return mesh;
+  };
+  counter.add(solid(stretch(geometry.housing, extra), housingMaterial));
+  counter.add(solid(stretch(geometry.screws, extra), steelMaterial));
+  // The knob turns with the last wheel, so it needs its own axis.
+  const knob = new Group();
+  knob.position.z = KNOB_DEPTH;
+  knob.add(solid(geometry.knob.translate(extra / 2, 0, -KNOB_DEPTH), steelMaterial));
+  counter.add(knob);
+
+  // Closes the housing behind the drums, so the page never shows through the gaps.
+  const liner = new Mesh(
+    new BoxGeometry(digits.length * PITCH + 0.2, 2, 1.2).translate(0, 0, 0.3),
+    new MeshBasicMaterial({ color: "#070605", side: BackSide }),
+  );
+  counter.add(liner);
 
   const wheels: Wheel[] = digits.map((digit, column) => {
     const group = new Group();
-    group.position.x = column * pitch - (totalWidth - WHEEL_WIDTH) / 2;
-    const body = new Mesh(wheelShape, wheelMaterial);
-    body.castShadow = body.receiveShadow = true;
-    group.add(body);
-
-    const materials = digitShapes.map((shape, value) => {
-      const material = new MeshStandardMaterial({ color: DIGIT_COLOR, roughness: 0.3 });
-      const mesh = new Mesh(shape, material);
-      mesh.position.z = APOTHEM;
-      const face = new Group();
-      face.rotation.x = value * STEP;
-      face.add(mesh);
-      group.add(face);
+    group.position.x = (column - (digits.length - 1) / 2) * PITCH;
+    group.add(solid(geometry.drum, drumMaterial));
+    const materials = Array.from({ length: FACES }, (_, value) => {
+      const material = new MeshStandardMaterial({ color: DIGIT_COLOR, roughness: 0.6 });
+      recessed(material, toCounter);
+      const mesh = new Mesh(geometry[`digit${value}`], material);
+      mesh.receiveShadow = true;
+      group.add(mesh);
       return material;
     });
     counter.add(group);
     return { group, digits: materials, position: digit, velocity: 0, target: digit };
   });
 
-  const axleShape = new CylinderGeometry(0.1, 0.1, totalWidth + 0.5, 48).rotateZ(Math.PI / 2);
-  const axleMaterial = new MeshStandardMaterial({ color: AXLE_COLOR, roughness: 0.28, metalness: 1 });
-  const axle = new Mesh(axleShape, axleMaterial);
-  axle.castShadow = axle.receiveShadow = true;
-  counter.add(axle);
-
-  const pageShape = new PlaneGeometry(12, 8);
-  const pageMaterial = shadowMaterial(totalWidth);
-  const page = new Mesh(pageShape, pageMaterial);
-  page.position.z = -0.9;
+  // The shadow on the page was rendered in Blender, so it costs nothing to draw.
+  const page = new Mesh(
+    new PlaneGeometry((8 * housingWidth) / HOUSING_WIDTH, 6),
+    new MeshBasicMaterial({
+      color: SHADOW_COLOR,
+      alphaMap: textures.shadow,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  textures.shadow.flipY = true;
+  textures.shadow.needsUpdate = true;
+  page.position.z = PAGE_DEPTH;
   scene.add(page);
 
   const dark = new Color(DIGIT_COLOR);
@@ -256,6 +267,7 @@ export const createTickerScene = (
         material.color.lerpColors(dark, lit, smoothstep(Math.max(0, 1 - distance * 1.5)));
       });
     }
+    knob.rotation.x = -wheels[wheels.length - 1].position * STEP;
   };
 
   const lean = REST_LEAN.clone();
@@ -266,6 +278,8 @@ export const createTickerScene = (
   const draw = () => {
     pose();
     counter.rotation.set(lean.y, lean.x, 0);
+    counter.updateMatrixWorld();
+    toCounter.value.copy(counter.matrixWorld).invert();
     renderer.render(scene, camera);
   };
 
@@ -312,9 +326,9 @@ export const createTickerScene = (
     camera.aspect = width / height;
     // Fit the counter, with room for its shadow, whatever shape the canvas is.
     const tangent = Math.tan((camera.fov * Math.PI) / 360);
-    const distance = Math.max(2.7 / 2 / tangent, (totalWidth + 0.8) / 2 / tangent / camera.aspect);
-    camera.position.set(0, 0.1, distance + APOTHEM);
-    camera.lookAt(0, -0.06, 0);
+    const objectWidth = housingWidth + KNOB_LENGTH;
+    const distance = Math.max((HOUSING_HEIGHT + 1) / tangent, (objectWidth + 0.45) / tangent / camera.aspect) / 2;
+    camera.position.set(KNOB_LENGTH / 2, -0.04, distance + 1);
     camera.updateProjectionMatrix();
     draw();
   };
@@ -337,11 +351,12 @@ export const createTickerScene = (
       1 - ((event.clientY - box.top) / box.height) * 2,
     );
     raycaster.setFromCamera(point, camera);
-    const wheel = wheels.find(({ group }) => raycaster.intersectObject(group).length > 0);
-    if (!wheel) return;
+    const hit = raycaster.intersectObject(counter)[0]?.object;
+    // The knob turns every wheel, and a wheel turns only itself.
+    const turned = hit?.parent === knob ? wheels : wheels.filter(({ group }) => hit?.parent === group);
     // A full turn, so it always lands back on the real count.
-    wheel.target += FACES;
-    wake();
+    for (const wheel of turned) wheel.target += FACES;
+    if (turned.length) wake();
   };
 
   const observer = new ResizeObserver(resize);
@@ -365,11 +380,8 @@ export const createTickerScene = (
       observer.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("click", onClick);
-      for (const shape of [wheelShape, axleShape, pageShape, ...digitShapes]) shape.dispose();
-      for (const material of [wheelMaterial, axleMaterial, pageMaterial, ...wheels.flatMap((w) => w.digits)]) {
-        material.dispose();
-      }
-      grain.dispose();
+      disposeAll(scene);
+      for (const texture of Object.values(textures)) texture.dispose();
       environment.dispose();
       key.dispose();
       renderer.dispose();
