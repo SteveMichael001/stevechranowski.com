@@ -53,9 +53,9 @@ const BlogPost = () => {
             )}
           </figure>
         )}
-        <div className="prose-reading mx-auto mt-12 max-w-[680px]" dangerouslySetInnerHTML={{ __html: post.body_html }} />
+        <div className="prose-reading mx-auto mt-12 max-w-[640px]" dangerouslySetInnerHTML={{ __html: post.body_html }} />
 
-        <footer className="mx-auto mt-12 max-w-[680px] flex flex-wrap justify-between gap-x-12 gap-y-4 border-t pt-6">
+        <footer className="mx-auto mt-12 max-w-[640px] flex flex-wrap justify-between gap-x-12 gap-y-4 border-t pt-6">
           <p className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to={isDaily ? DAILY_PATH : "/#writing"} className="link">
               {isDaily ? "More Daily Deposits" : "More writing"}

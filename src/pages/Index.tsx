@@ -28,8 +28,9 @@ const Index = () => (
       </section>
 
       <section id="writing" className="section">
+        <h2 className="section-title mb-6">Writing</h2>
         {featured && (
-          <Link to={`/blog/${featured.slug}`} className="mb-12 grid gap-y-8 md:grid-cols-2">
+          <Link to={`/blog/${featured.slug}`} className="grid gap-y-6 border-t py-6 md:grid-cols-2">
             <img
               src={featured.featured_image}
               alt=""
@@ -46,15 +47,14 @@ const Index = () => (
             </div>
           </Link>
         )}
-        <h2 className="section-title mb-6">Writing</h2>
         <PostList posts={otherWriting} />
       </section>
 
       <section id="daily" className="section">
-        <div className="columns items-center border-y py-6 !gap-y-0 md:grid-cols-2">
-          <div className="py-6 text-center">
+        <div className="columns mb-6 items-start md:grid-cols-2">
+          <div>
             <h2 className="section-title">{DAILY_CATEGORY}</h2>
-            <p className="section-intro mx-auto max-w-[30ch]">{DAILY_INTRO}</p>
+            <p className="section-intro max-w-[30ch]">{DAILY_INTRO}</p>
             <p className="label mt-4">
               {dailyPosts.length > 0 ? (
                 <Link to={DAILY_PATH} className="link">
