@@ -10,7 +10,7 @@ import peace from "@/assets/pictures/wall/peace.webp";
 import rvo from "@/assets/pictures/wall/rvo.webp";
 import shindig001 from "@/assets/pictures/wall/shindig-001.webp";
 import shindig003 from "@/assets/pictures/wall/shindig-003.webp";
-import shindigSunset from "@/assets/pictures/wall/shindig-sunset.webp";
+import golf from "@/assets/pictures/wall/golf.webp";
 
 export const PAPER = "#f3eee3";
 export const INK = "#14120f";
@@ -171,7 +171,6 @@ const SHINDIG = "https://www.instagram.com/shindigusa/";
 
 /** What is under the headline: real work and photos, each linking somewhere. */
 const POSTERS: Poster[] = [
-  picture("sunset", shindigSunset, 1, TAN, 0.02, SHINDIG),
   { name: "optimist", href: "/#about", turn: -0.025, paper: PAPER, shape: 4 / 3, draw: () => drawWords(["Skeptical", "optimist."], BLACK, WHITE, "San Diego") },
   { name: "hike", href: "/blog/carrier-pricing-reality-check", turn: -0.022, paper: PAPER, shape: 4 / 3, draw: () => drawWords(["The", "great", "rate", "hike"], WHITE, BLACK, "FedEx and UPS, 2022 to 2025") },
   { name: "rvo", href: "/#projects", turn: 0.014, paper: PAPER, shape: 9 / 11, draw: () => drawProduct(rvo, "RVO") },
@@ -185,6 +184,7 @@ const POSTERS: Poster[] = [
   photo("horses", horses, 420 / 825, TAN, 0.012),
   photo("bouquet", bouquet, 840 / 768, PAPER, -0.014),
   photo("peace", peace, 4 / 3, PAPER, 0.018),
+  photo("golf", golf, 655 / 480, TAN, 0.02),
 ];
 
 /** Columns of posters, top to bottom. Two names together share a row. */
@@ -192,14 +192,14 @@ type Columns = (string | [string, string])[][];
 const WIDE: Columns = [
   ["one", "garden"],
   ["hike", "peace"],
-  ["rvo", "evening", ["flags", "sunset"]],
+  ["rvo", "evening", ["flags", "golf"]],
   ["nevermiss", "essay"],
   ["bouquet", "horses", ["optimist", "three"]],
 ];
 const SQUARE: Columns = [
   ["nevermiss", "garden", "three"],
   ["hike", "peace", "rvo"],
-  [["flags", "sunset"], "evening", "essay", "horses"],
+  [["flags", "golf"], "evening", "essay", "horses"],
   ["one", "bouquet", "optimist"],
 ];
 const NARROW: Columns = [
