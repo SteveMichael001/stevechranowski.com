@@ -2,7 +2,7 @@
 
   blender -b --factory-startup -P build.py -- model    # counter.blend
   blender -b counter.blend -P build.py -- render 0 0 0 # Cycles picture
-  blender -b counter.blend -P build.py -- bake         # textures + counter.glb
+  blender -b counter.blend -P blank.py                 # the counter with blank wheels
 
 Units: drum radius = 1. Front of the counter faces +Z, up is +Y (three.js axes).
 """
@@ -320,5 +320,3 @@ def render(digits, samples=96):
 
 if ARGS[0] == "model": model()
 if ARGS[0] == "render": render([int(a) for a in ARGS[1:4]])
-if ARGS[0] == "bake":
-    exec(open(os.path.join(HERE, "bake.py")).read())
