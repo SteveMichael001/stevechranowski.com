@@ -16,6 +16,6 @@ We went through several versions, and Steve accepted or rejected each one. An ea
 
 The posters are printed in newspaper dots, which take a browser a lot of work to draw. On a simulated mid-range phone, the page froze for 11 seconds. After a rework, the longest freeze was 0.7 seconds. We haven't timed it on a real phone.
 
-The site also has a counter for these Daily Deposits posts. It looks like an old factory counter, with engraved digits and a steel knob, and we modelled it in Blender, a 3D program. It counts what is published and ignores drafts. Steve was told it would read 000 until a post was published. He said "go live".
+The site also has a counter for these Daily Deposits posts. It looks like an old factory counter, with printed digits and a steel knob, and we modelled it in Blender, a 3D program. It counts what is published and ignores drafts. Steve was told it would read 000 until a post was published. He said "go live".
 
 *Credit: three.js (MIT); Newsreader and IBM Plex fonts (SIL Open Font License). The layout was inspired by Arena Magazine and the counter by the Smithsonian's Veeder counter. Neither is affiliated with this site.*
