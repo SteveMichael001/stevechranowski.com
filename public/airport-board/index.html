@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airport board demo | Steve Chranowski</title>
+<base href="/airport-board/">
+<link rel="canonical" href="https://www.stevechranowski.com/airport-board">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Airport board demo">
+<meta property="og:description" content="A split-flap airport board for San Diego and Tijuana with a worn 1970s look. This demo uses made-up flights.">
+<meta property="og:url" content="https://www.stevechranowski.com/airport-board">
+<meta property="og:image" content="https://www.stevechranowski.com/airport-board/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="A split-flap airport board for San Diego and Tijuana with a worn 1970s look. This demo uses made-up flights.">
+<style>
+  @font-face { font-family: Flap; src: url(font.woff2) format("woff2"); font-weight: 500; }
+  @font-face { font-family: Clock; src: url(clock.woff2) format("woff2"); }
+  @font-face { font-family: Dots; src: url(dots.woff2) format("woff2"); font-weight: 900; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #14120d; color: #efe3c4; font: 500 17px/1.4 Flap, sans-serif; overflow-x: hidden; }
+  .frame { width: min(100vw, calc((100vh - 76px) * 16 / 9)); aspect-ratio: 16 / 9; }
+  #board { position: relative; overflow: hidden; height: 100%; }
+  #board > * { position: absolute; display: block; }
+  #credit { color: #2b281f; white-space: pre; }
+  footer { width: 100%; max-width: 1240px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+  footer p { margin: 0; flex: 1 1 220px; }
+  button { min-height: 44px; padding: 0 18px; font: inherit; color: #14120d; background: #dfa23c; border: 0; border-radius: 5px; cursor: pointer; }
+  a { color: inherit; display: inline-block; padding: 10px 0; }
+  a:focus-visible { outline: 3px solid #7dffc4; outline-offset: 3px; }
+  #full { color: inherit; background: none; border: 1px solid #7a7058; }
+  button:focus-visible { outline: 3px solid #7dffc4; outline-offset: 3px; }
+  [hidden] { display: none; }
+  .turn { display: none; }
+  @media (max-width: 600px) and (orientation: portrait) { .turn { display: inline; } }
+  .layer { will-change: transform; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes fade { 0% { opacity: 1; } 59.7%, 100% { opacity: 0.25; } }
+  @keyframes blink { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #board > * { animation: none !important; } }
+  /* Inside a post: only the board. */
+  .embed { color-scheme: normal; }
+  .embed body { min-height: 0; background: none; } /* the post shows a still picture behind it */
+  .embed .frame { width: 100vw; }
+  .embed footer { display: none; }
+  .away #board > * { animation-play-state: paused !important; }
+</style>
+<script>if (location.search === "?embed") document.documentElement.classList.add("embed");</script>
+</head>
+<body>
+<main class="frame"><div id="board" role="img" aria-label="Split-flap airport board with made-up flights at San Diego and Tijuana"></div></main>
+<footer>
+  <p id="note">Demo with made-up flights. <span class="turn">Turn your phone sideways for a bigger board.</span> <a href="/blog/live-airport-flight-board-lg-tv">How we built it</a></p>
+  <button id="again" type="button">Flip the board</button>
+  <button id="full" type="button">Full screen</button>
+</footer>
+<script src="flights.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
