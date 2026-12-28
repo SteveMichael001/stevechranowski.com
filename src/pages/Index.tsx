@@ -46,7 +46,7 @@ const Index = () => (
             to={`/blog/${featured.slug}`}
             className="group mb-10 grid items-center gap-x-10 gap-y-5 md:grid-cols-[7fr_5fr]"
           >
-            <img src={featured.featured_image} alt="" className="aspect-[16/10] w-full rounded-xl object-cover" />
+            <img src={featured.featured_image} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-xl object-cover" />
             <div>
               <h3 className="text-[28px] leading-8 tracking-[-0.02em] underline-offset-4 group-hover:underline md:text-[32px] md:leading-9">
                 {featured.title}

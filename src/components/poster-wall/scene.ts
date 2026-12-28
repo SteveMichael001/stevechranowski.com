@@ -1,8 +1,10 @@
 import * as THREE from "three";
-import { drawBillboard, drawCreases, drawPosters, layOut, loadType } from "./art";
+import { drawBillboard, INK, layOut, loadCreases, loadType, type Poster } from "./art";
 import { Sheet } from "./sheet";
 
 const FIELD = 26;
+/** How long, in ms, the wall may take to load and still play its paste-up. */
+const PATIENCE = 2500;
 
 const NOISE = /* glsl */ `
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -30,29 +32,15 @@ const SCRAP = /* glsl */ `
   }
 `;
 
-/** Draws the slow noise once, so phones don't work it out on every frame. */
-const bakeNoise = (renderer: THREE.WebGLRenderer) => {
-  const target = new THREE.WebGLRenderTarget(1024, 1024, {
-    type: THREE.HalfFloatType,
-    wrapS: THREE.MirroredRepeatWrapping,
-    wrapT: THREE.MirroredRepeatWrapping,
-    depthBuffer: false,
-  });
+/** Fills a texture once on the graphics chip, which is far quicker than doing it pixel by pixel in code. */
+const bake = (renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget, uniforms: Record<string, THREE.IUniform>, body: string) => {
   const quad = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({
+      uniforms,
       vertexShader: "varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-      // Red: torn edges. Green: paper fiber. Blue: plaster. Alpha: stains.
-      fragmentShader: `varying vec2 at; ${NOISE}
-        void main() {
-          vec2 p = at * 1024.0;
-          gl_FragColor = vec4(
-            fbm(at * 10.0),
-            noise(at * 230.0),
-            fbm(p * 0.02) * 0.7 + fbm(p * 0.13) * 0.24 + noise(p * 0.7) * 0.05,
-            fbm(at * 6.0 + 3.0)
-          );
-        }`,
+      fragmentShader: `varying vec2 at; ${body}`,
+      depthTest: false,
     }),
   );
   renderer.setRenderTarget(target);
@@ -62,6 +50,88 @@ const bakeNoise = (renderer: THREE.WebGLRenderer) => {
   quad.material.dispose();
   return target;
 };
+
+/** Draws the slow noise once, so phones don't work it out on every frame. */
+const bakeNoise = (renderer: THREE.WebGLRenderer) =>
+  bake(
+    renderer,
+    new THREE.WebGLRenderTarget(1024, 1024, {
+      type: THREE.HalfFloatType,
+      wrapS: THREE.MirroredRepeatWrapping,
+      wrapT: THREE.MirroredRepeatWrapping,
+      depthBuffer: false,
+    }),
+    {},
+    // Red: torn edges. Green: paper fiber. Blue: plaster. Alpha: stains.
+    `${NOISE}
+    void main() {
+      vec2 p = at * 1024.0;
+      gl_FragColor = vec4(
+        fbm(at * 10.0),
+        noise(at * 230.0),
+        fbm(p * 0.02) * 0.7 + fbm(p * 0.13) * 0.24 + noise(p * 0.7) * 0.05,
+        fbm(at * 6.0 + 3.0)
+      );
+    }`,
+  );
+
+const MIPPED = { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false } as const;
+
+/** Prints a poster like a newspaper: one ink on one paper, with halftone dots for the greys. */
+const printPoster = (renderer: THREE.WebGLRenderer, { paper, photo, shape }: Poster, canvas: HTMLCanvasElement) => {
+  const width = photo ? 1200 : canvas.width;
+  const art = new THREE.CanvasTexture(canvas);
+  const target = new THREE.WebGLRenderTarget(width, Math.round(width * shape), {
+    ...MIPPED,
+    colorSpace: THREE.SRGBColorSpace,
+    anisotropy: 8,
+  });
+  bake(
+    renderer,
+    target,
+    {
+      art: { value: art },
+      size: { value: new THREE.Vector2(target.width, target.height) },
+      cell: { value: (Math.PI * 2 * Math.SQRT1_2) / (photo ? 6.5 : 8) },
+      photo: { value: Boolean(photo) },
+      paper: { value: new THREE.Color().setStyle(paper, THREE.LinearSRGBColorSpace) },
+      ink: { value: new THREE.Color().setStyle(INK, THREE.LinearSRGBColorSpace) },
+    },
+    `uniform sampler2D art; uniform vec2 size; uniform float cell; uniform bool photo; uniform vec3 paper, ink;
+    void main() {
+      float grey = texture2D(art, at).r;
+      vec2 p = at * size * cell;
+      // Dots sit on a 45 degree grid. Pure black and pure white stay solid, so type stays sharp.
+      float dot = (cos(p.x + p.y) * cos(p.x - p.y) + 1.0) / 2.0;
+      float tone = photo ? grey : clamp((grey - 0.12) / 0.76, 0.0, 1.0);
+      // Photos keep more of their greys, so faces stay true to the picture.
+      float amount = photo ? pow(tone, 0.72) + (0.5 - dot) * 1.35 * sqrt(tone * (1.0 - tone)) : (tone - dot) * 3.2 + tone;
+      vec3 color = mix(ink, paper, clamp(amount, 0.0, 1.0));
+      gl_FragColor = vec4(mix(color / 12.92, pow((color + 0.055) / 1.055, vec3(2.4)), step(0.04045, color)), 1.0);
+    }`,
+  );
+  art.dispose();
+  return target;
+};
+
+/** Adds paper grain to the creases. */
+const bakeCreases = (renderer: THREE.WebGLRenderer, image: HTMLImageElement) => {
+  const map = new THREE.Texture(image);
+  map.needsUpdate = true;
+  const target = new THREE.WebGLRenderTarget(1024, 1024, { ...MIPPED, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping });
+  bake(
+    renderer,
+    target,
+    { map: { value: map } },
+    `uniform sampler2D map; ${NOISE}
+    void main() { gl_FragColor = vec4(vec3(texture2D(map, at).r + (hash(floor(at * 1024.0) + 0.5) - 0.5) * 0.063), 1.0); }`,
+  );
+  map.dispose();
+  return target;
+};
+
+/** Lets the browser draw and react between two pieces of work. */
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 type Shader = Parameters<THREE.Material["onBeforeCompile"]>[0];
 
@@ -156,7 +226,8 @@ export interface Wall {
 }
 
 export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> => {
-  const [posters] = await Promise.all([drawPosters(), loadType()]);
+  const asked = performance.now();
+  const [creaseImage] = await Promise.all([loadCreases(), loadType()]);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -175,8 +246,8 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
   scene.add(sky, lamp, lamp.target);
 
   const noise = bakeNoise(renderer);
-  const creases = new THREE.CanvasTexture(drawCreases());
-  creases.wrapS = creases.wrapT = THREE.RepeatWrapping;
+  const creaseTarget = bakeCreases(renderer, creaseImage);
+  const creases = creaseTarget.texture;
 
   let size = { w: 0, h: 0 };
   let board = new THREE.Group();
@@ -198,7 +269,29 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
     map.anisotropy = 8;
     return map;
   };
-  const posterMaps = posters.map(({ canvas: art }) => texture(art));
+  const prints = new Map<string, THREE.WebGLRenderTarget>();
+  /** Loads and prints only the posters this screen shows. */
+  const print = async () => {
+    const { bw, bh } = measure();
+    const missing = layOut(bw, bh).filter(({ poster }) => !prints.has(poster.name));
+    await Promise.all(
+      missing.map(async ({ poster }) => {
+        const art = await poster.draw();
+        await breathe();
+        if (!disposed && !prints.has(poster.name)) prints.set(poster.name, printPoster(renderer, poster, art));
+      }),
+    );
+  };
+
+  /** The space the billboard takes. */
+  const measure = () => {
+    const { clientWidth: w, clientHeight: h } = box;
+    const narrow = w < 700;
+    const side = narrow ? 16 : 32;
+    const top = narrow ? 70 : 76;
+    const bottom = narrow ? 128 : 92;
+    return { w, h, narrow, bw: w - side * 2, bh: h - top - bottom, cy: (bottom - top) / 2 };
+  };
 
   const clear = () => {
     scene.remove(board);
@@ -206,7 +299,7 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
       if (!(object instanceof THREE.Mesh)) return;
       object.geometry.dispose();
       const { map } = object.material as THREE.MeshStandardMaterial;
-      if (map && !posterMaps.includes(map as THREE.CanvasTexture)) map.dispose();
+      if (map instanceof THREE.CanvasTexture) map.dispose();
       (object.material as THREE.Material).dispose();
     });
     board = new THREE.Group();
@@ -216,7 +309,7 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
   };
 
   const build = () => {
-    const { clientWidth: w, clientHeight: h } = box;
+    const { w, h, narrow, bw, bh, cy } = measure();
     size = { w, h };
     clear();
     const ratio = Math.min(window.devicePixelRatio, 2);
@@ -225,13 +318,6 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
 
-    const narrow = w < 700;
-    const side = narrow ? 16 : 32;
-    const top = narrow ? 70 : 76;
-    const bottom = narrow ? 128 : 92;
-    const bw = w - side * 2;
-    const bh = h - top - bottom;
-    const cy = (bottom - top) / 2;
     const [cols, rows] = narrow ? [2, 3] : w < 1000 ? [3, 2] : [4, 2];
 
     const reach = Math.max(w, h);
@@ -247,14 +333,11 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
     wall.receiveShadow = true;
     board.add(wall);
 
-    const places = layOut(posters, bw, bh);
     const photos: THREE.Vector4[] = [];
-    posters.forEach((poster, i) => {
-      const place = places.get(poster.name);
-      if (!place) return;
+    layOut(bw, bh).forEach(({ poster, place }, i) => {
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(place.w, place.h),
-        new THREE.MeshStandardMaterial({ map: posterMaps[i], bumpMap: creases, bumpScale: 3, roughness: 0.9 }),
+        new THREE.MeshStandardMaterial({ map: prints.get(poster.name)?.texture, bumpMap: creases, bumpScale: 3, roughness: 0.9 }),
       );
       mesh.position.set(place.x - bw / 2, cy + bh / 2 - place.y, 0.3 + i * 0.045);
       mesh.rotation.z = poster.turn;
@@ -266,8 +349,8 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
     });
 
     const scale = Math.min(ratio, 4096 / Math.max(bw, bh));
-    const print = drawBillboard(hooks.headline, bw, bh, scale, narrow);
-    const map = texture(print);
+    const billboard = drawBillboard(hooks.headline, bw, bh, scale, narrow);
+    const map = texture(billboard);
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const i = r * cols + c;
@@ -320,11 +403,23 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
     if (!frame && visible && !disposed) frame = requestAnimationFrame(tick);
   };
 
+  /** Draws fewer pixels when a phone or laptop can't keep up. */
+  let late = 0;
+  const keepUp = (gap: number) => {
+    late = gap > 24 && gap < 250 ? late + 1 : Math.max(0, late - 0.5);
+    const ratio = renderer.getPixelRatio();
+    const least = Math.max(1, window.devicePixelRatio / 2);
+    if (late < 12 || ratio <= least) return;
+    late = 0;
+    renderer.setPixelRatio(Math.max(least, ratio - 0.5));
+  };
+
   let last = 0;
   let owed = 0;
   const tick = (now: number) => {
     frame = 0;
     if (disposed) return;
+    keepUp(now - last);
     owed = Math.min(owed + Math.min(now - last, 60), 60);
     last = now;
 
@@ -359,7 +454,10 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
       // The paper moves at the same speed on every screen, whatever its refresh rate.
       while (owed >= 1000 / 60 - 1) {
         owed -= 1000 / 60;
-        for (const { sheet } of sheets) sheet.advance(-size.h / 2 - 80);
+        const moving = sheets.filter(({ sheet }) => !sheet.asleep && !sheet.gone);
+        // With many sheets in the air, each can be a little less exact.
+        const passes = moving.length > 4 ? 7 : moving.length > 2 || size.w < 700 ? 10 : 14;
+        for (const { sheet } of moving) sheet.advance(-size.h / 2 - 80, sheet.isOff && !sheet.isHeld ? 6 : passes);
       }
       for (const { sheet, mesh } of sheets) mesh.visible = !sheet.gone;
       report();
@@ -533,9 +631,12 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
 
+  await print();
   build();
-  const resize = new ResizeObserver(() => {
+  const resize = new ResizeObserver(async () => {
     if (box.clientWidth === size.w && Math.abs(box.clientHeight - size.h) < 2) return;
+    await print();
+    if (disposed || (box.clientWidth === size.w && box.clientHeight === size.h)) return;
     build();
     pasteStart = -1;
     held = null;
@@ -550,8 +651,15 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
   });
   seen.observe(box);
 
-  renderer.compile(scene, camera);
-  pasteUp();
+  await renderer.compileAsync(scene, camera);
+  // On a slow connection the headline has been read by now, so it goes up without the show.
+  if (performance.now() - asked > PATIENCE) {
+    invite();
+    report();
+    wake();
+  } else {
+    pasteUp();
+  }
   hooks.onReady();
 
   return {
@@ -566,8 +674,8 @@ export const createWall = async (box: HTMLElement, hooks: Hooks): Promise<Wall> 
       resize.disconnect();
       seen.disconnect();
       clear();
-      posterMaps.forEach((map) => map.dispose());
-      creases.dispose();
+      prints.forEach((target) => target.dispose());
+      creaseTarget.dispose();
       noise.dispose();
       renderer.dispose();
       canvas.remove();

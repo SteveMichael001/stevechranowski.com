@@ -1,14 +1,16 @@
-import rvo from "@/assets/pictures/rvo.webp";
-import nevermiss from "@/assets/pictures/nevermiss.webp";
-import shindig001 from "@/assets/pictures/shindig-001.webp";
-import shindig003 from "@/assets/pictures/shindig-003.webp";
-import shindigSunset from "@/assets/pictures/shindig-sunset.webp";
-import garden from "@/assets/pictures/photos/garden.webp";
-import evening from "@/assets/pictures/photos/evening.webp";
-import flags from "@/assets/pictures/photos/flags.webp";
-import horses from "@/assets/pictures/photos/horses.webp";
-import bouquet from "@/assets/pictures/photos/bouquet.webp";
-import peace from "@/assets/pictures/photos/peace.webp";
+import bouquet from "@/assets/pictures/wall/bouquet.webp";
+import creases from "@/assets/pictures/wall/creases.webp";
+import essay from "@/assets/pictures/wall/essay.webp";
+import evening from "@/assets/pictures/wall/evening.webp";
+import flags from "@/assets/pictures/wall/flags.webp";
+import garden from "@/assets/pictures/wall/garden.webp";
+import horses from "@/assets/pictures/wall/horses.webp";
+import nevermiss from "@/assets/pictures/wall/nevermiss.webp";
+import peace from "@/assets/pictures/wall/peace.webp";
+import rvo from "@/assets/pictures/wall/rvo.webp";
+import shindig001 from "@/assets/pictures/wall/shindig-001.webp";
+import shindig003 from "@/assets/pictures/wall/shindig-003.webp";
+import shindigSunset from "@/assets/pictures/wall/shindig-sunset.webp";
 
 export const PAPER = "#f3eee3";
 export const INK = "#14120f";
@@ -29,12 +31,15 @@ const loadImage = (src: string) =>
     image.src = src;
   });
 
-const makeCanvas = (width: number, height: number) => {
+/** Pasted paper as a height map. */
+export const loadCreases = () => loadImage(creases);
+
+const makeCanvas = (width: number, height: number, paper = PAPER) => {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(width);
   canvas.height = Math.round(height);
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = paper;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   return { canvas, ctx };
 };
@@ -51,39 +56,6 @@ const wearInk = (ctx: CanvasRenderingContext2D, amount: number, color = PAPER) =
     ctx.fill();
   }
   ctx.globalAlpha = 1;
-};
-
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-
-/** Turns blue sky dark, so white lettering on it stays readable. */
-const RED_FILTER = [1.9, -0.3, -0.75];
-
-/** Reprints a picture like a newspaper: one ink on one paper, with halftone dots for the greys. */
-const newsprint = (ctx: CanvasRenderingContext2D, paper: string, ink: string, look = [0.3, 0.59, 0.11], photo = false) => {
-  const { width, height } = ctx.canvas;
-  const pixels = ctx.getImageData(0, 0, width, height);
-  const { data } = pixels;
-  // A photo's own darkest and lightest parts become solid ink and bare paper.
-  const greys: number[] = [];
-  for (let i = 0; photo && i < data.length; i += 4 * 97) greys.push((data[i] + data[i + 1] + data[i + 2]) / 765);
-  greys.sort((a, b) => a - b);
-  const low = greys[Math.floor(greys.length * 0.04)];
-  const high = greys[Math.floor(greys.length * 0.9)];
-  const [light, dark] = [rgb(paper), rgb(ink)];
-  const cell = (Math.PI * 2) / (photo ? 6.5 : 8);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4;
-      const grey = (data[i] * look[0] + data[i + 1] * look[1] + data[i + 2] * look[2]) / 255;
-      const tone = Math.min(1, Math.max(0, photo ? (grey - low) / (high - low) : (grey - 0.12) / 0.76));
-      // Dots sit on a 45 degree grid. Pure black and pure white stay solid, so type stays sharp.
-      const dot = (Math.cos((x + y) * 0.707 * cell) * Math.cos((x - y) * 0.707 * cell) + 1) / 2;
-      // Photos keep more of their greys, so faces stay true to the picture.
-      const mix = Math.min(1, Math.max(0, photo ? tone ** 0.72 + (0.5 - dot) * 1.35 * Math.sqrt(tone * (1 - tone)) : (tone - dot) * 3.2 + tone));
-      for (let c = 0; c < 3; c++) data[i + c] = dark[c] + (light[c] - dark[c]) * mix;
-    }
-  }
-  ctx.putImageData(pixels, 0, 0);
 };
 
 /** Sets every line as wide as the space allows, the way old show posters do. */
@@ -129,33 +101,34 @@ export const drawBillboard = (headline: string, w: number, h: number, scale: num
 };
 
 export interface Poster {
-  title: string;
-  href: string;
-  canvas: HTMLCanvasElement;
   name: string;
-  /** Scraps of the headline never cover a photo. */
-  photo?: boolean;
+  href: string;
   turn: number;
+  paper: string;
+  /** Height over width. */
+  shape: number;
+  /** Photos get finer dots, and scraps of the headline never cover them. */
+  photo?: boolean;
+  /** Draws the poster in black and white. The wall prints it as newspaper. */
+  draw: () => Promise<HTMLCanvasElement>;
 }
 
-const picturePoster = (image: HTMLImageElement, paper: string, look?: number[], photo = false) => {
-  const width = photo ? 1200 : 900;
-  const height = (width * image.height) / image.width;
-  const { canvas, ctx } = makeCanvas(width, height);
+const WHITE = "#fff";
+const BLACK = "#000";
+
+const drawPicture = async (src: string, shape: number) => {
+  const image = await loadImage(src);
+  const { canvas, ctx } = makeCanvas(900, 900 * shape, WHITE);
   const edge = 16;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(image, edge, edge, width - edge * 2, height - edge * 2);
-  newsprint(ctx, paper, INK, look, photo);
+  ctx.drawImage(image, edge, edge, canvas.width - edge * 2, canvas.height - edge * 2);
   return canvas;
 };
 
-const productPoster = (image: HTMLImageElement, title: string) => {
-  const { canvas, ctx } = makeCanvas(1100, 900);
-  const h = ((1100 - 70) * image.height) / image.width;
-  ctx.drawImage(image, 35, 35, 1100 - 70, h);
-  newsprint(ctx, PAPER, INK);
-  ctx.fillStyle = INK;
+const drawProduct = async (src: string, title: string) => {
+  const image = await loadImage(src);
+  const { canvas, ctx } = makeCanvas(1100, 900, WHITE);
+  ctx.drawImage(image, 35, 35, 1100 - 70, ((1100 - 70) * image.height) / image.width);
+  ctx.fillStyle = BLACK;
   ctx.textBaseline = "alphabetic";
   ctx.font = type(250);
   ctx.letterSpacing = "-14px";
@@ -163,8 +136,8 @@ const productPoster = (image: HTMLImageElement, title: string) => {
   return canvas;
 };
 
-const wordPoster = (lines: string[], paper: string, ink: string, foot: string) => {
-  const { canvas, ctx } = makeCanvas(750, 1000);
+const drawWords = async (lines: string[], paper: string, ink: string, foot: string) => {
+  const { canvas, ctx } = makeCanvas(750, 1000, WHITE);
   ctx.fillStyle = paper;
   ctx.fillRect(16, 16, 718, 968);
   ctx.fillStyle = ink;
@@ -177,44 +150,42 @@ const wordPoster = (lines: string[], paper: string, ink: string, foot: string) =
   return canvas;
 };
 
-const essayPoster = (image: HTMLImageElement) => {
-  const { canvas, ctx } = makeCanvas(750, 1000);
-  const side = Math.min(image.width, (image.height * 750) / 560);
-  ctx.drawImage(image, (image.width - side) / 2, 0, side, (side * 560) / 750, 0, 0, 750, 560);
-  newsprint(ctx, PAPER, INK);
-  ctx.fillStyle = INK;
+const drawEssay = async () => {
+  const image = await loadImage(essay);
+  const { canvas, ctx } = makeCanvas(750, 1000, WHITE);
+  ctx.drawImage(image, 0, 0, 750, 560);
+  ctx.fillStyle = BLACK;
   setLines(ctx, ["The life I'd", "like to lead"], { x: 40, y: 600, w: 670, h: 360 });
-  wearInk(ctx, 900);
+  wearInk(ctx, 900, WHITE);
   return canvas;
 };
 
-/** What is under the headline: real work, each poster linking to it. */
-export const drawPosters = async (): Promise<Poster[]> => {
-  const [rvoPic, nevermissPic, one, three, sunset, essay] = await Promise.all(
-    [rvo, nevermiss, shindig001, shindig003, shindigSunset, `${import.meta.env.BASE_URL}images/the-life-id-like-to-lead-banner.webp`].map(loadImage),
-  );
-  const photos = await Promise.all([garden, evening, flags, horses, bouquet, peace].map(loadImage));
-  const photo = (name: string, i: number, paper: string, turn: number): Poster => ({
-    title: "About", href: "/#about", name, canvas: picturePoster(photos[i], paper, undefined, true), turn, photo: true,
-  });
-  const shindig = "https://www.instagram.com/shindigusa/";
-  return [
-    { title: "Shindig", href: shindig, name: "sunset", canvas: picturePoster(sunset, TAN, RED_FILTER), turn: 0.02 },
-    { title: "Skeptical optimist", href: "/#about", name: "optimist", canvas: wordPoster(["Skeptical", "optimist."], INK, PAPER, "San Diego"), turn: -0.025 },
-    { title: "The Great Rate Hike", href: "/blog/carrier-pricing-reality-check", name: "hike", canvas: wordPoster(["The", "great", "rate", "hike"], PAPER, INK, "FedEx and UPS, 2022 to 2025"), turn: -0.022 },
-    { title: "RVO", href: "/#projects", name: "rvo", canvas: productPoster(rvoPic, "RVO"), turn: 0.014 },
-    { title: "The Life I'd Like to Lead", href: "/blog/the-life-id-like-to-lead", name: "essay", canvas: essayPoster(essay), turn: -0.012 },
-    { title: "Shindig", href: shindig, name: "one", canvas: picturePoster(one, PAPER), turn: 0.026 },
-    { title: "NeverMiss", href: "https://nevermiss-delta.vercel.app", name: "nevermiss", canvas: picturePoster(nevermissPic, PAPER), turn: -0.016 },
-    { title: "Shindig", href: shindig, name: "three", canvas: picturePoster(three, TAN), turn: 0.018 },
-    photo("garden", 0, PAPER, 0.014),
-    photo("evening", 1, TAN, -0.013),
-    photo("flags", 2, PAPER, -0.03),
-    photo("horses", 3, TAN, 0.012),
-    photo("bouquet", 4, PAPER, -0.014),
-    photo("peace", 5, PAPER, 0.018),
-  ];
-};
+const picture = (name: string, src: string, shape: number, paper: string, turn: number, href: string): Poster => ({
+  name, href, turn, paper, shape, draw: () => drawPicture(src, shape),
+});
+const photo = (name: string, src: string, shape: number, paper: string, turn: number): Poster => ({
+  ...picture(name, src, shape, paper, turn, "/#about"),
+  photo: true,
+});
+const SHINDIG = "https://www.instagram.com/shindigusa/";
+
+/** What is under the headline: real work and photos, each linking somewhere. */
+const POSTERS: Poster[] = [
+  picture("sunset", shindigSunset, 1, TAN, 0.02, SHINDIG),
+  { name: "optimist", href: "/#about", turn: -0.025, paper: PAPER, shape: 4 / 3, draw: () => drawWords(["Skeptical", "optimist."], BLACK, WHITE, "San Diego") },
+  { name: "hike", href: "/blog/carrier-pricing-reality-check", turn: -0.022, paper: PAPER, shape: 4 / 3, draw: () => drawWords(["The", "great", "rate", "hike"], WHITE, BLACK, "FedEx and UPS, 2022 to 2025") },
+  { name: "rvo", href: "/#projects", turn: 0.014, paper: PAPER, shape: 9 / 11, draw: () => drawProduct(rvo, "RVO") },
+  { name: "essay", href: "/blog/the-life-id-like-to-lead", turn: -0.012, paper: PAPER, shape: 4 / 3, draw: drawEssay },
+  picture("one", shindig001, 1, PAPER, 0.026, SHINDIG),
+  picture("nevermiss", nevermiss, 1, PAPER, -0.016, "https://nevermiss-delta.vercel.app"),
+  picture("three", shindig003, 949 / 760, TAN, 0.018, SHINDIG),
+  photo("garden", garden, 1100 / 533, PAPER, 0.014),
+  photo("evening", evening, 0.96, TAN, -0.013),
+  photo("flags", flags, 342 / 256, PAPER, -0.03),
+  photo("horses", horses, 420 / 825, TAN, 0.012),
+  photo("bouquet", bouquet, 840 / 768, PAPER, -0.014),
+  photo("peace", peace, 4 / 3, PAPER, 0.018),
+];
 
 /** Columns of posters, top to bottom. Two names together share a row. */
 type Columns = (string | [string, string])[][];
@@ -244,11 +215,8 @@ export interface Place {
 }
 
 /** Packs the posters edge to edge from the top left, so no photo is hidden under another. */
-export const layOut = (posters: Poster[], w: number, h: number): Map<string, Place> => {
-  const shape = (name: string) => {
-    const { canvas } = posters.find((poster) => poster.name === name)!;
-    return canvas.width / canvas.height;
-  };
+export const layOut = (w: number, h: number) => {
+  const shape = (name: string) => 1 / POSTERS.find((poster) => poster.name === name)!.shape;
   const rowShape = (row: string | [string, string]) => (typeof row === "string" ? shape(row) : shape(row[0]) + shape(row[1]));
   const columns = w / h < 0.8 ? NARROW : w / h < 1.4 ? SQUARE : WIDE;
   const widths = columns.map((rows) => h / rows.reduce((sum, row) => sum + 1 / rowShape(row), 0));
@@ -272,42 +240,8 @@ export const layOut = (posters: Poster[], w: number, h: number): Map<string, Pla
     }
     left += width + gap;
   });
-  return places;
-};
-
-/** Creased, pasted paper as a height map. */
-export const drawCreases = () => {
-  const size = 1024;
-  const { canvas, ctx } = makeCanvas(size, size);
-  ctx.fillStyle = "#808080";
-  ctx.fillRect(0, 0, size, size);
-  const line = (light: boolean, width: number, blur: number, alpha: number) => {
-    let x = Math.random() * size;
-    let y = Math.random() * size;
-    let angle = Math.random() * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    for (let i = 0; i < 5 + Math.random() * 7; i++) {
-      angle += (Math.random() - 0.5) * 0.9;
-      x += Math.cos(angle) * 38;
-      y += Math.sin(angle) * 38;
-      ctx.lineTo(x, y);
-    }
-    ctx.filter = `blur(${blur}px)`;
-    ctx.globalAlpha = alpha;
-    ctx.lineWidth = width;
-    ctx.strokeStyle = light ? "#fff" : "#000";
-    ctx.stroke();
-  };
-  for (let i = 0; i < 34; i++) line(i % 2 === 0, 16 + Math.random() * 30, 14, 0.22);
-  for (let i = 0; i < 44; i++) line(i % 3 !== 0, 1 + Math.random() * 3, 1.2, 0.5);
-  ctx.filter = "none";
-  ctx.globalAlpha = 1;
-  const pixels = ctx.getImageData(0, 0, size, size);
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * 16;
-    pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = pixels.data[i] + n;
-  }
-  ctx.putImageData(pixels, 0, 0);
-  return canvas;
+  return POSTERS.flatMap((poster) => {
+    const place = places.get(poster.name);
+    return place ? [{ poster, place }] : [];
+  });
 };

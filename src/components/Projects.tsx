@@ -17,12 +17,13 @@ const ProjectCard = ({ project }: { project: Project }) => (
       <img
         src={project.images[0]}
         alt=""
+        loading="lazy"
         className="aspect-[9/5] w-full rounded-xl bg-black object-contain"
       />
     ) : (
       <div className="posters">
         {project.images.map((image) => (
-          <img key={image} src={image} alt="" className="aspect-square w-full rounded-xl object-cover" />
+          <img key={image} src={image} alt="" loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
         ))}
       </div>
     )}

@@ -3,7 +3,8 @@ import { BufferAttribute, BufferGeometry } from "three";
 const COLS = 22;
 const ROWS = 24;
 const STEP = 1 / 120;
-const PASSES = 14;
+/** Pull of the longest links. They only keep big folds soft, so they get two passes a step. */
+const FAR = 0.3;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -25,6 +26,10 @@ export class Sheet {
   private links: Uint16Array;
   private rest: Float32Array;
   private give: Float32Array;
+  private faces: Uint16Array;
+  private moving: Uint16Array;
+  private weight: Float32Array;
+  private long: Uint8Array;
   private looseCount = 0;
   private held: { index: number; dx: number; dy: number }[] = [];
   private target = { x: 0, y: 0, z: 0 };
@@ -78,8 +83,8 @@ export class Sheet {
         link(c - 1, r + 1, 0.8);
         link(c + 2, r, 0.28);
         link(c, r + 2, 0.28);
-        link(c + 5, r, 0.05);
-        link(c, r + 5, 0.05);
+        link(c + 5, r, FAR);
+        link(c, r + 5, FAR);
       }
     }
     this.pos = this.home.slice();
@@ -87,9 +92,13 @@ export class Sheet {
     this.links = new Uint16Array(links);
     this.give = new Float32Array(give);
     this.rest = new Float32Array(give.length);
+    this.moving = new Uint16Array(give.length);
+    this.weight = new Float32Array(give.length);
+    this.long = Uint8Array.from(give, (pull) => Number(pull === FAR));
     for (let k = 0; k < give.length; k++) this.rest[k] = this.distance(links[k * 2], links[k * 2 + 1]);
 
-    this.geometry.setIndex(faces);
+    this.faces = new Uint16Array(faces);
+    this.geometry.setIndex(new BufferAttribute(this.faces, 1));
     this.geometry.setAttribute("position", new BufferAttribute(this.pos, 3));
     this.geometry.setAttribute("uv", new BufferAttribute(uvs, 2));
     this.geometry.setAttribute("local", new BufferAttribute(local, 2));
@@ -208,10 +217,10 @@ export class Sheet {
     this.publish();
   }
 
-  advance(floor: number) {
+  advance(floor: number, passes: number) {
     if (this.asleep || this.gone) return;
-    this.step();
-    this.step();
+    this.step(passes);
+    this.step(passes);
     this.geometry.getAttribute("loose").needsUpdate = true;
     this.publish();
     if (this.isOff && !this.isHeld) {
@@ -221,7 +230,7 @@ export class Sheet {
     }
   }
 
-  private step() {
+  private step(passes: number) {
     const { pos, old, loose, home, links, rest, give, glue } = this;
     this.clock += STEP;
     const t = this.clock;
@@ -266,44 +275,56 @@ export class Sheet {
     };
     hold();
 
-    for (let pass = 0; pass < PASSES; pass++) {
-      for (let k = 0; k < rest.length; k++) {
+    // Links between two glued points can't move, so only the others are worked out.
+    const { moving, weight } = this;
+    let n = 0;
+    let far = rest.length;
+    for (let k = 0; k < rest.length; k++) {
+      const both = loose[links[k * 2]] + loose[links[k * 2 + 1]];
+      if (!both) continue;
+      if (this.long[k]) moving[--far] = k;
+      else moving[n++] = k;
+      weight[k] = give[k] / both;
+    }
+    const tighten = (from: number, to: number) => {
+      for (let m = from; m < to; m++) {
+        const k = moving[m];
         const a = links[k * 2];
         const b = links[k * 2 + 1];
-        const la = loose[a];
-        const lb = loose[b];
-        if (!la && !lb) continue;
         const ax = a * 3;
         const bx = b * 3;
         const dx = pos[bx] - pos[ax];
         const dy = pos[bx + 1] - pos[ax + 1];
         const dz = pos[bx + 2] - pos[ax + 2];
-        const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-4;
-        const fix = (((d - rest[k]) / d) * give[k]) / (la + lb);
-        if (la) {
-          pos[ax] += dx * fix;
-          pos[ax + 1] += dy * fix;
-          pos[ax + 2] += dz * fix;
-        }
-        if (lb) {
-          pos[bx] -= dx * fix;
-          pos[bx + 1] -= dy * fix;
-          pos[bx + 2] -= dz * fix;
-        }
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-4;
+        const fix = (1 - rest[k] / d) * weight[k];
+        const la = fix * loose[a];
+        const lb = fix * loose[b];
+        pos[ax] += dx * la;
+        pos[ax + 1] += dy * la;
+        pos[ax + 2] += dz * la;
+        pos[bx] -= dx * lb;
+        pos[bx + 1] -= dy * lb;
+        pos[bx + 2] -= dz * lb;
       }
+    };
+    for (let pass = 0; pass < passes; pass++) {
+      tighten(0, n);
+      if (pass === 0 || pass === passes >> 1) tighten(far, rest.length);
       hold();
     }
 
     // The more of it is off, the less the rest holds.
     const weaker = Math.max(0.12, 1 - share * 1.15);
-    for (let k = 0; k < rest.length; k++) {
+    for (let m = 0; m < n; m++) {
+      const k = moving[m];
       if (give[k] < 0.8) continue;
       const a = links[k * 2];
       const b = links[k * 2 + 1];
       if (loose[a] === loose[b]) continue;
       const i = a * 3;
       const j = b * 3;
-      const d = Math.hypot(pos[i] - pos[j], pos[i + 1] - pos[j + 1], pos[i + 2] - pos[j + 2]);
+      const d = Math.sqrt((pos[i] - pos[j]) ** 2 + (pos[i + 1] - pos[j + 1]) ** 2 + (pos[i + 2] - pos[j + 2]) ** 2);
       const stuck = loose[a] ? b : a;
       if (d / rest[k] - 1 > glue[stuck] * weaker) this.free(stuck);
     }
@@ -317,8 +338,41 @@ export class Sheet {
     }
   }
 
+  /** Same result as computeVertexNormals, without its per-point objects. */
   private publish() {
+    const { pos, faces } = this;
+    const normals = this.geometry.getAttribute("normal").array;
+    normals.fill(0);
+    for (let f = 0; f < faces.length; f += 3) {
+      const a = faces[f] * 3;
+      const b = faces[f + 1] * 3;
+      const c = faces[f + 2] * 3;
+      const ux = pos[c] - pos[b];
+      const uy = pos[c + 1] - pos[b + 1];
+      const uz = pos[c + 2] - pos[b + 2];
+      const vx = pos[a] - pos[b];
+      const vy = pos[a + 1] - pos[b + 1];
+      const vz = pos[a + 2] - pos[b + 2];
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
+      normals[a] += nx;
+      normals[a + 1] += ny;
+      normals[a + 2] += nz;
+      normals[b] += nx;
+      normals[b + 1] += ny;
+      normals[b + 2] += nz;
+      normals[c] += nx;
+      normals[c + 1] += ny;
+      normals[c + 2] += nz;
+    }
+    for (let i = 0; i < normals.length; i += 3) {
+      const length = Math.sqrt(normals[i] ** 2 + normals[i + 1] ** 2 + normals[i + 2] ** 2) || 1;
+      normals[i] /= length;
+      normals[i + 1] /= length;
+      normals[i + 2] /= length;
+    }
     this.geometry.getAttribute("position").needsUpdate = true;
-    this.geometry.computeVertexNormals();
+    this.geometry.getAttribute("normal").needsUpdate = true;
   }
 }
