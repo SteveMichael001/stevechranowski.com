@@ -127,13 +127,9 @@ Defined in `src/index.css` and `tailwind.config.ts`:
 
 ## SEO & Metadata
 
-Edit meta tags in `index.html`:
+Page titles, descriptions and share pictures are in `src/data/meta.ts`. Blog posts use their own title, excerpt and picture.
 
-```html
-<title>Steve Chranowski: Doing things. Shamelessly sharing them.</title>
-<meta name="description" content="..." />
-<meta property="og:image" content="YOUR_IMAGE_URL" />
-```
+`npm run build` also saves every page as finished HTML (`plugins/prerender.ts`), because the crawlers behind ChatGPT and Claude don't run JavaScript. It writes `sitemap.xml` and `404.html` too, and stops if a post's words are missing from its page. A new page needs a route in `src/App.tsx` and an entry in `src/data/meta.ts`, or it will show as "not found".
 
 Each blog post automatically includes:
 - Reading time calculation
