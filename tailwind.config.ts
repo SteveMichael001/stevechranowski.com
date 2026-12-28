@@ -14,6 +14,20 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        serif: ['"Newsreader Variable"', "Georgia", "serif"],
+        sans: ['"IBM Plex Sans"', "system-ui", "sans-serif"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"],
+      },
+      // The only text sizes on the site, apart from the headline. Values are in index.css.
+      fontSize: {
+        label: ["14px", "20px"],
+        small: ["16px", "24px"],
+        body: ["var(--text-body)", "var(--line-body)"],
+        title: ["var(--text-title)", "var(--line-title)"],
+        section: ["var(--text-section)", "var(--line-section)"],
+        page: ["var(--text-page)", "0.96"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

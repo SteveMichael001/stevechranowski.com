@@ -15,6 +15,8 @@ export interface BlogPost {
 
 export const DAILY_CATEGORY = "Daily Deposits";
 export const DAILY_PATH = "/daily-deposits";
+export const DAILY_INTRO = "Build something small, learn something new, write it down. Every day.";
+export const DAILY_EMPTY = "The first deposit is on its way.";
 
 /** Every published post, newest first. Posts live in src/content/posts. */
 export const blogPosts: BlogPost[] = posts;

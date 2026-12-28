@@ -8,7 +8,8 @@
 - Merging to `main` publishes the live site within minutes. Work on a branch, open a pull request, and wait for Steve's clear yes before merging. Each post needs its own yes.
 - Automated checks of the live site can get a 403 page from Vercel's bot check. That is not a site bug.
 - This repo is public. Keep private details about Steve and the people around Steve out of code, posts and commit messages.
+- Strip the metadata from photos before committing them. It can hold where they were taken.
 
 # Decisions
 - No em dashes in anything public, and no "--" in their place. Rewrite the sentence. The build checks posts; page text is up to you.
-- Steve chose cream and near-black with no accent color. Don't add one.
+- Steve picked the current look (magazine style, cream and near-black, no accent color; see Design System in the README). Don't restyle it or swap typefaces unless Steve asks.

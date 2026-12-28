@@ -26,3 +26,9 @@ dist-ssr
 
 .claude/*
 !.claude/settings.json
+
+# Blender working files
+blender/out/
+blender/__pycache__/
+*.blend1
+blender/counter.blend
