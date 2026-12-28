@@ -114,6 +114,8 @@ Defined in `src/index.css` and `tailwind.config.ts`:
 
 **Colors:** warm off-white pages, a near-black homepage top, no accent color.
 
+**Homepage top:** the headline is a paper billboard that visitors tear off to find the posters under it. The posters are listed in `src/components/poster-wall/art.ts`.
+
 **Typography:** Geist, medium weight for headings. No italics, all caps labels or heavy weights.
 
 **Layout:**

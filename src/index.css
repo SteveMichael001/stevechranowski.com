@@ -89,13 +89,8 @@
   }
 
   .hero {
-    @apply flex flex-col overflow-hidden bg-hero text-hero-foreground;
-  }
-
-  @screen md {
-    .hero {
-      min-height: min(100svh, 680px);
-    }
+    @apply relative flex flex-col overflow-hidden bg-hero text-hero-foreground;
+    height: clamp(560px, 100svh, 1100px);
   }
 
   /* Two big and three small on phones, one row on computers. */
