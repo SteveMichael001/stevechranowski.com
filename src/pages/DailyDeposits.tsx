@@ -10,7 +10,7 @@ const DailyDeposits = () => (
         <h1 className="page-title">{DAILY_CATEGORY}</h1>
         <p className="section-intro max-w-[30ch]">{DAILY_INTRO}</p>
       </div>
-      <DepositTicker count={dailyPosts.length} className="!aspect-[5/4]" />
+      <DepositTicker count={dailyPosts.length} />
     </div>
     {dailyPosts.length > 0 ? (
       <PostList posts={dailyPosts} />

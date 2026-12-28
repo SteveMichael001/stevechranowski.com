@@ -65,7 +65,7 @@ const Index = () => (
               )}
             </p>
           </div>
-          <DepositTicker count={dailyPosts.length} className="!aspect-[5/4]" />
+          <DepositTicker count={dailyPosts.length} />
         </div>
         {dailyPosts.length > 0 && <PostList posts={dailyPosts.slice(0, RECENT_DAILY)} />}
       </section>
