@@ -56,7 +56,7 @@ Each post is one Markdown file in **`src/content/posts/`**. Copy `_template.md`,
 - `tags` become links to `/blog/tag/<tag>`.
 - Optional: `featured_image` (a file in `public/images/`, written as `/images/name.png`), `featured: true`, `reading_time` (worked out for you if left out), `draft: true` (keeps the post off the site).
 
-The build stops with a message naming the file if a post is missing something.
+The build stops with a message naming the file if a post is missing something or uses a long dash.
 
 ### Adding Micro-Updates
 
@@ -184,33 +184,6 @@ npm run build
 ```
 
 Output directory: `dist/`
-
----
-
-## File Structure
-
-```
-src/
-├── components/          # React components
-│   ├── Header.tsx
-│   ├── Hero.tsx
-│   ├── About.tsx
-│   ├── BlogIndex.tsx
-│   ├── Projects.tsx
-│   ├── ProjectCarousel.tsx
-│   ├── YouTubeFeed.tsx
-│   └── Footer.tsx
-├── content/posts/      # ← ADD POSTS HERE, one Markdown file each
-├── data/
-│   ├── posts.ts        # Loads the posts
-│   └── siteData.ts     # ← EDIT THIS for other content
-├── pages/
-│   ├── Index.tsx       # Main hub page
-│   ├── BlogPost.tsx    # Individual post template
-│   └── NotFound.tsx
-├── index.css           # Design system
-└── App.tsx             # Routes
-```
 
 ---
 

@@ -35,6 +35,9 @@ const readPost = (file: string) => {
   if (meta.tags !== undefined && !Array.isArray(meta.tags)) fail("write tags as [one, two]");
 
   const body_html = marked.parse(parts[2], { async: false });
+  const prose = [meta.title, meta.excerpt, body_html.replace(/<(code|pre)\b[\s\S]*?<\/\1>/g, "")].join("\n");
+  if (/—|&mdash;|\w--\w|\s--\s/.test(prose)) fail("rewrite the sentence that uses a long dash (or -- in its place)");
+
   const words = body_html.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
 
   return {
