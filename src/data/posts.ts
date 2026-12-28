@@ -10,6 +10,8 @@ export interface BlogPost {
   body_html: string;
   author?: string;
   featured_image?: string;
+  /** A smaller copy of featured_image, for lists. */
+  list_image?: string;
   image_caption?: string;
   reading_time: number;
   featured: boolean;

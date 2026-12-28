@@ -67,7 +67,7 @@ const Index = () => (
           </div>
           <DepositTicker count={dailyPosts.length} />
         </div>
-        {dailyPosts.length > 0 && <PostList posts={dailyPosts.slice(0, RECENT_DAILY)} />}
+        {dailyPosts.length > 0 && <PostList posts={dailyPosts.slice(0, RECENT_DAILY)} pictures />}
       </section>
 
       <Projects />
