@@ -36,17 +36,17 @@ const BlogPost = () => {
   return (
     <Page>
       <article className="mx-auto max-w-[720px]">
-        <p className="text-muted-foreground">
+        <p className="text-small text-muted-foreground">
           {post.category}, <time dateTime={post.date.slice(0, 10)}>{format(new Date(post.date), "MMM d, yyyy")}</time>,{" "}
           {post.reading_time} min read
         </p>
-        <h1 className="page-title mt-3">{post.title}</h1>
+        <h1 className="page-title mt-4">{post.title}</h1>
         {post.featured_image && (
-          <img src={post.featured_image} alt="" className="mt-10 aspect-[16/10] w-full rounded-xl object-cover" />
+          <img src={post.featured_image} alt="" className="mt-12 aspect-[16/10] w-full rounded-xl object-cover" />
         )}
-        <div className="prose-reading mt-10" dangerouslySetInnerHTML={{ __html: post.body_html }} />
+        <div className="prose-reading mt-12" dangerouslySetInnerHTML={{ __html: post.body_html }} />
 
-        <footer className="mt-16 flex flex-wrap justify-between gap-x-10 gap-y-4 border-t pt-6">
+        <footer className="mt-12 flex flex-wrap justify-between gap-x-12 gap-y-4 border-t pt-6">
           <p className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to={isDaily ? DAILY_PATH : "/#writing"} className="link">
               {isDaily ? "More Daily Deposits" : "More writing"}

@@ -27,9 +27,9 @@ const ProjectCard = ({ project }: { project: Project }) => (
         ))}
       </div>
     )}
-    <h3 className={cn("item-title mt-5", project.link && "group-hover:underline")}>{project.title}</h3>
+    <h3 className={cn("item-title mt-6", project.link && "group-hover:underline")}>{project.title}</h3>
     <p className="mt-2 max-w-[56ch] text-muted-foreground">{project.excerpt}</p>
-    <p className="mt-3 text-sm text-muted-foreground">{project.label}</p>
+    <p className="mt-2 text-small text-muted-foreground">{project.label}</p>
   </ProjectLink>
 );
 
@@ -37,8 +37,8 @@ const ProjectCard = ({ project }: { project: Project }) => (
 export const Projects = () => (
   <section id="projects" className="section">
     <h2 className="section-title">Projects</h2>
-    <p className="mb-10 mt-3 text-muted-foreground">Things I'm building. Experiments worth sharing.</p>
-    <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 md:gap-y-16">
+    <p className="section-intro mb-12">Things I'm building. Experiments worth sharing.</p>
+    <div className="columns md:grid-cols-2">
       {projects.map((project) => (
         <article
           key={project.id}

@@ -176,7 +176,7 @@ const POSTERS: Poster[] = [
   { name: "rvo", href: "/#projects", turn: 0.014, paper: PAPER, shape: 9 / 11, draw: () => drawProduct(rvo, "RVO") },
   { name: "essay", href: "/blog/the-life-id-like-to-lead", turn: -0.012, paper: PAPER, shape: 4 / 3, draw: drawEssay },
   picture("one", shindig001, 1, PAPER, 0.026, SHINDIG),
-  picture("nevermiss", nevermiss, 1, PAPER, -0.016, "https://nevermiss-delta.vercel.app"),
+  { ...picture("nevermiss", nevermiss, 1, PAPER, -0.016, "https://nevermiss-delta.vercel.app"), photo: true },
   picture("three", shindig003, 949 / 760, TAN, 0.018, SHINDIG),
   photo("garden", garden, 1100 / 533, PAPER, 0.014),
   photo("evening", evening, 0.96, TAN, -0.013),

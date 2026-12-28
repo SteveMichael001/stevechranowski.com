@@ -61,7 +61,7 @@ export const Hero = () => {
         {siteConfig.hero_headline}
       </h1>
       <div className="pointer-events-none relative mt-auto flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 pb-5 md:px-8 md:pb-6">
-        <p className="max-w-[40ch] text-base leading-6 text-hero-foreground">{siteConfig.hero_subhead}</p>
+        <p className="max-w-[40ch] text-small text-hero-foreground">{siteConfig.hero_subhead}</p>
         <div className="pointer-events-auto flex gap-3">
           {ready && (
             <button

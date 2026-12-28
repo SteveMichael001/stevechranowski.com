@@ -13,6 +13,14 @@ export default {
       },
     },
     extend: {
+      // The only text sizes on the site, apart from the headline. Values are in index.css.
+      fontSize: {
+        small: ["16px", "24px"],
+        body: ["var(--text-body)", "var(--line-body)"],
+        title: ["var(--text-title)", "var(--line-title)"],
+        section: ["var(--text-section)", "var(--line-section)"],
+        page: ["var(--text-page)", "var(--line-page)"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
